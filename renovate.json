@@ -14,9 +14,7 @@
   ],
   "assignAutomerge": true,
   "timezone": "Europe/Prague",
-  "schedule": [
-    "* 20-21 * * *"
-  ],
+  "dependencyDashboardApproval": true,
   "gitIgnoredAuthors": [
     "346567311+yasan-glass-bot[bot]@users.noreply.github.com"
   ],
@@ -24,7 +22,7 @@
   "automergeStrategy": "squash",
   "platformAutomerge": false,
   "vulnerabilityAlerts": {
-    "description": "Security fixes skip the night window and the shared group: their own pull request, merged once CI passes",
+    "description": "Security fixes need no approval and skip the shared group: their own pull request, opened at once and merged once CI passes",
     "groupName": null,
     "schedule": [],
     "automerge": true,
@@ -119,7 +117,7 @@
       "enabled": false
     },
     {
-      "description": "Every update lands in one pull request, merged once CI passes; last so it overrides the presets' groups",
+      "description": "Every update lands in one pull request, opened only once its box is ticked on the Dependency Dashboard and merged once CI passes; last so it overrides the presets' groups",
       "matchPackageNames": [
         "*"
       ],
@@ -129,7 +127,7 @@
       "separateMultipleMajor": false
     },
     {
-      "description": "Android API level bumps get their own pull request and wait for a person: a new compile SDK can need a newer Android Gradle Plugin, and a new target SDK changes how the sample behaves on devices, which CI does not see; after the shared group so it wins",
+      "description": "Android API level bumps get their own box on the Dependency Dashboard and their own pull request, which waits for a person to merge it: a new compile SDK can need a newer Android Gradle Plugin, and a new target SDK changes how the sample behaves on devices, which CI does not see; after the shared group so it wins",
       "matchDepNames": [
         "android-compile-sdk",
         "android-target-sdk"
