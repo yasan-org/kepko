@@ -21,9 +21,9 @@ internal class KepkoThemeContractTest {
         val encoded = kepkoJson.encodeToString(contract)
         val decoded = kepkoJson.decodeFromString<KepkoThemeContract>(encoded)
 
-        assertContains(encoded, "\"schema_version\":${KepkoThemeContract.CURRENT_SCHEMA_VERSION}")
-        assertContains(encoded, "\"palette_id\":\"catppuccin-mocha\"")
-        assertContains(encoded, "\"outline_dp\":")
+        assertContains(encoded, """"schema_version":${KepkoThemeContract.CURRENT_SCHEMA_VERSION}""")
+        assertContains(encoded, """"palette_id":"catppuccin-mocha"""")
+        assertContains(encoded, """"outline_dp":""")
         assertEquals(contract, decoded)
     }
 
