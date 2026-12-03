@@ -38,12 +38,12 @@ internal class ButtonContractTest {
         val encoded = json.encodeToString(contract)
         val decoded = json.decodeFromString<ButtonContract>(encoded)
 
-        assertContains(encoded, "\"on_click\":\"settings/open\"")
-        assertContains(encoded, "\"leading_icon\":\"${NamedIcon.LOCK.id}\"")
-        assertContains(encoded, "\"trailing_icon\":\"${NamedIcon.CHEVRON_FORWARD.id}\"")
-        assertContains(encoded, "\"container_color\":\"${NamedColor.CAUTION.id}\"")
-        assertContains(encoded, "\"content_color\":\"${NamedColor.ON_CAUTION.id}\"")
-        assertContains(encoded, "\"badge\":{")
+        assertContains(encoded, """"on_click":"settings/open"""")
+        assertContains(encoded, """"leading_icon":"${NamedIcon.LOCK.id}"""")
+        assertContains(encoded, """"trailing_icon":"${NamedIcon.CHEVRON_FORWARD.id}"""")
+        assertContains(encoded, """"container_color":"${NamedColor.CAUTION.id}"""")
+        assertContains(encoded, """"content_color":"${NamedColor.ON_CAUTION.id}"""")
+        assertContains(encoded, """"badge":{""")
         assertEquals(contract, decoded)
     }
 
