@@ -722,9 +722,9 @@ balanced-match@^1.0.0:
   integrity sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==
 
 baseline-browser-mapping@^2.11.37:
-  version "2.11.41"
-  resolved "https://registry.yarnpkg.com/baseline-browser-mapping/-/baseline-browser-mapping-2.11.41.tgz#a6c7113e6b56fed236cb5bf341fc3469e3529e74"
-  integrity sha512-yjL/sZCpbpL0ocwmrUe1YFUelyMcifcByF4UYCBDyubFXQRs3lUjo9VoPKdjoFFhmzLAAGNJb1GBBCQJ6B4eyg==
+  version "2.11.42"
+  resolved "https://registry.yarnpkg.com/baseline-browser-mapping/-/baseline-browser-mapping-2.11.42.tgz#ddd58ec14b92216df248938d64c944594841ae47"
+  integrity sha512-zZavzWoNo65+3gcv5AQetEgQ86Rbsge3QPe3wjQFjl1D4/mYzqreOR6DkE0SMMBqYr95w0mLi+69+V0SSeOStQ==
 
 batch@0.6.1:
   version "0.6.1"
@@ -1146,9 +1146,9 @@ ee-first@1.1.1:
   integrity sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==
 
 electron-to-chromium@^1.5.486:
-  version "1.5.499"
-  resolved "https://registry.yarnpkg.com/electron-to-chromium/-/electron-to-chromium-1.5.499.tgz#02c0d3d0849483f9676a88320c5aefb2a78e56d6"
-  integrity sha512-KL/e9LV9Mob963lR3AGbdrOT5YhPpCLu/0cnZe0MQrFxo7mwOyLxNab48rqRNxSF9U4UAZnz/uzlhwP8dGGv7g==
+  version "1.5.500"
+  resolved "https://registry.yarnpkg.com/electron-to-chromium/-/electron-to-chromium-1.5.500.tgz#54aee302b5a1ab7b693a620bfe1611762cc437d1"
+  integrity sha512-vdI9K5/1kA1uX+TrzlCLM86I35h1xTJ6i0v6ubsujMUXuC2VqvDHmAY4kaJ2vNC1Lbvejq/5GI9xWMJrruCaZw==
 
 emoji-regex@^8.0.0:
   version "8.0.0"
