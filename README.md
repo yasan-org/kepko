@@ -6,6 +6,7 @@
   <a href="https://github.com/yasan-org/kepko/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/yasan-org/kepko/actions/workflows/ci.yml/badge.svg"/></a>
   <a href="https://central.sonatype.com/artifact/glass.yasan.kepko/foundation"><img alt="version" src="https://img.shields.io/maven-central/v/glass.yasan.kepko/foundation?label=version"/></a>
   <a href="https://github.com/yasan-org/kepko/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/yasan-org/kepko"/></a>
+  <a href="https://kotlinlang.org"><img alt="Kotlin" src="https://img.shields.io/badge/dynamic/toml?url=https://raw.githubusercontent.com/yasan-org/kepko/main/gradle/libs.versions.toml&amp;query=$.versions.jetbrains-kotlin&amp;label=Kotlin&amp;color=purple"/></a>
   <a href="https://crowdin.com/project/kepko"><img alt="Crowdin" src="https://badges.crowdin.net/kepko/localized.svg"/></a>
   <a href="https://codecov.io/gh/yasan-org/kepko"><img alt="Codecov" src="https://codecov.io/gh/yasan-org/kepko/graph/badge.svg"/></a>
   <a href="https://context7.com/yasan-org/kepko/llms.txt"><img alt="Context7" src="https://img.shields.io/badge/context7-llms.txt-blue"/></a>
