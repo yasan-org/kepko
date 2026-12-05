@@ -166,6 +166,7 @@ compose.desktop {
             }
             linux {
                 iconFile.set(project.file("src/commonMain/composeResources/drawable/app_icon.png"))
+                packageName = "kepko-sample"
                 debMaintainer = "yasanglass@gmail.com"
                 appCategory = "Development"
                 rpmLicenseType = "Apache-2.0"
