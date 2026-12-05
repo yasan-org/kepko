@@ -1,0 +1,106 @@
+name: Linux Packages
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'sample/appimage/**'
+      - 'sample/flatpak/**'
+      - 'sample/pacman/**'
+      - '.github/workflows/linux-packages.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-26.04-arm
+    env:
+      NAME: kepko-sample-linux-${{ matrix.arch }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Packaging Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder libarchive-tools xvfb zstd
+
+      - name: Build Distributable
+        run: ./gradlew :sample:composeApp:createDistributable
+
+      - name: Build Packages
+        run: |
+          version="$(sed -nE 's/^ *version = "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' build.gradle.kts)"
+          sample/flatpak/build.sh "${version}" "${NAME}.flatpak"
+          sample/appimage/build.sh "${version}" "${NAME}.AppImage"
+          sample/pacman/build.sh "${version}" "${NAME}.pkg.tar.zst"
+
+      # The app has no way to exit on its own, so it passes if it is still running at the timeout.
+      - name: Launch Flatpak
+        run: |
+          flatpak install --user --noninteractive "${NAME}.flatpak"
+          status=0
+          timeout 30 xvfb-run -a flatpak run glass.yasan.kepko.sample || status=$?
+          if [[ "${status}" -ne 124 ]]; then
+            echo "The app exited with status ${status} instead of staying open"
+            exit 1
+          fi
+
+      - name: Launch AppImage
+        env:
+          # The runner has no FUSE to mount the image with.
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          status=0
+          timeout 30 xvfb-run -a "./${NAME}.AppImage" || status=$?
+          if [[ "${status}" -ne 124 ]]; then
+            echo "The app exited with status ${status} instead of staying open"
+            exit 1
+          fi
+
+      # Arch Linux only publishes an x86_64 image, so the arm64 package is built but not installed.
+      - name: Install and Launch pacman Package
+        if: matrix.arch == 'x86_64'
+        run: |
+          docker run --rm --volume "${PWD}:/work" --env "PACKAGE=/work/${NAME}.pkg.tar.zst" archlinux:latest bash -c '
+            set -euo pipefail
+            pacman -Syu --noconfirm --needed mesa ttf-dejavu xorg-server-xvfb xorg-xauth
+            pacman -U --noconfirm "${PACKAGE}"
+            status=0
+            timeout 30 xvfb-run -a kepko-sample || status=$?
+            if [[ "${status}" -ne 124 ]]; then
+              echo "The app exited with status ${status} instead of staying open"
+              exit 1
+            fi
+          '
+
+      - name: Upload Packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAME }}
+          path: |
+            ${{ env.NAME }}.flatpak
+            ${{ env.NAME }}.AppImage
+            ${{ env.NAME }}.pkg.tar.zst
+          retention-days: 7
