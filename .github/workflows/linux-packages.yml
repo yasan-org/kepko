@@ -45,6 +45,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y flatpak flatpak-builder libarchive-tools xvfb zstd
+          # An AppImage uses the host's graphics libraries, which a desktop has and the arm64 runner lacks.
+          sudo apt-get install -y libegl1 libgl1
 
       - name: Build Distributable
         run: ./gradlew :sample:composeApp:createDistributable
