@@ -94,8 +94,10 @@ jobs:
           distribution: 'temurin'
           java-version: 25
 
-      - name: Install RPM
-        run: sudo apt-get install -y rpm
+      - name: Install RPM and Flatpak
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm flatpak flatpak-builder
 
       - name: Build Linux Targets
         run: |
@@ -121,6 +123,9 @@ jobs:
           tar -czf "kepko-sample-linux-x86_64-${TAG}.tar.gz" \
             -C sample/composeApp/build/compose/binaries/main/app Kepko
           gh release upload "${TAG}" "kepko-sample-linux-x86_64-${TAG}.tar.gz" --clobber
+
+          sample/flatpak/build.sh "${TAG}" "kepko-sample-linux-x86_64-${TAG}.flatpak"
+          gh release upload "${TAG}" "kepko-sample-linux-x86_64-${TAG}.flatpak" --clobber
 
           for apk in sample/androidApp/build/outputs/apk/release/*.apk; do
             suffix="$(basename "${apk}" .apk)"
@@ -155,8 +160,10 @@ jobs:
           distribution: 'temurin'
           java-version: 25
 
-      - name: Install RPM
-        run: sudo apt-get install -y rpm
+      - name: Install RPM and Flatpak
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm flatpak flatpak-builder
 
       - name: Build Linux Targets
         run: |
@@ -179,6 +186,9 @@ jobs:
           tar -czf "kepko-sample-linux-arm64-${TAG}.tar.gz" \
             -C sample/composeApp/build/compose/binaries/main/app Kepko
           gh release upload "${TAG}" "kepko-sample-linux-arm64-${TAG}.tar.gz" --clobber
+
+          sample/flatpak/build.sh "${TAG}" "kepko-sample-linux-arm64-${TAG}.flatpak"
+          gh release upload "${TAG}" "kepko-sample-linux-arm64-${TAG}.flatpak" --clobber
 
   refresh-docs:
     name: Refresh Context7 Docs

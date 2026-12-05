@@ -1,0 +1,37 @@
+app-id: glass.yasan.kepko.sample
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: kepko-sample
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --device=dri
+  # Preferences are kept in ~/.kepko
+  - --persist=.kepko
+modules:
+  - name: kepko-sample
+    buildsystem: simple
+    build-commands:
+      - mkdir -p ${FLATPAK_DEST}/lib
+      - cp -a Kepko ${FLATPAK_DEST}/lib/Kepko
+      - install -Dm755 kepko-sample ${FLATPAK_DEST}/bin/kepko-sample
+      - install -Dm644 ${FLATPAK_ID}.desktop ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop
+      - install -Dm644 ${FLATPAK_ID}.metainfo.xml ${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml
+      - install -Dm644 icon.png ${FLATPAK_DEST}/share/icons/hicolor/512x512/apps/${FLATPAK_ID}.png
+    sources:
+      # The distributable from :sample:composeApp:createDistributable
+      - type: dir
+        path: ../composeApp/build/compose/binaries/main/app
+      - type: script
+        dest-filename: kepko-sample
+        commands:
+          - exec /app/lib/Kepko/bin/Kepko "$@"
+      - type: file
+        path: glass.yasan.kepko.sample.desktop
+      # Written by build.sh
+      - type: file
+        path: ../composeApp/build/flatpak/glass.yasan.kepko.sample.metainfo.xml
+      - type: file
+        path: ../composeApp/src/commonMain/composeResources/drawable/app_icon.png
+        dest-filename: icon.png
