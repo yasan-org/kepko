@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kepko
+Comment=Explore the Kepko design system
+Exec=kepko-sample
+Icon=glass.yasan.kepko.sample
+Terminal=false
+Categories=Development;

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>glass.yasan.kepko.sample</id>
+  <name>Kepko</name>
+  <summary>Explore the Kepko design system</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer id="glass.yasan">
+    <name>Yasan Glass</name>
+  </developer>
+  <description>
+    <p>Kepko is a design system for Compose Multiplatform. This sample app shows its components, colors and themes, so you can try them before using the library.</p>
+  </description>
+  <launchable type="desktop-id">glass.yasan.kepko.sample.desktop</launchable>
+  <url type="homepage">https://github.com/yasan-org/kepko</url>
+  <url type="bugtracker">https://github.com/yasan-org/kepko/issues</url>
+  <url type="vcs-browser">https://github.com/yasan-org/kepko</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>
