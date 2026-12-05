@@ -94,10 +94,10 @@ jobs:
           distribution: 'temurin'
           java-version: 25
 
-      - name: Install RPM and Flatpak
+      - name: Install Packaging Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm flatpak flatpak-builder
+          sudo apt-get install -y rpm flatpak flatpak-builder libarchive-tools zstd
 
       - name: Build Linux Targets
         run: |
@@ -126,6 +126,12 @@ jobs:
 
           sample/flatpak/build.sh "${TAG}" "kepko-sample-linux-x86_64-${TAG}.flatpak"
           gh release upload "${TAG}" "kepko-sample-linux-x86_64-${TAG}.flatpak" --clobber
+
+          sample/appimage/build.sh "${TAG}" "kepko-sample-linux-x86_64-${TAG}.AppImage"
+          gh release upload "${TAG}" "kepko-sample-linux-x86_64-${TAG}.AppImage" --clobber
+
+          sample/pacman/build.sh "${TAG}" "kepko-sample-linux-x86_64-${TAG}.pkg.tar.zst"
+          gh release upload "${TAG}" "kepko-sample-linux-x86_64-${TAG}.pkg.tar.zst" --clobber
 
           for apk in sample/androidApp/build/outputs/apk/release/*.apk; do
             suffix="$(basename "${apk}" .apk)"
@@ -160,10 +166,10 @@ jobs:
           distribution: 'temurin'
           java-version: 25
 
-      - name: Install RPM and Flatpak
+      - name: Install Packaging Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm flatpak flatpak-builder
+          sudo apt-get install -y rpm flatpak flatpak-builder libarchive-tools zstd
 
       - name: Build Linux Targets
         run: |
@@ -190,6 +196,12 @@ jobs:
           sample/flatpak/build.sh "${TAG}" "kepko-sample-linux-arm64-${TAG}.flatpak"
           gh release upload "${TAG}" "kepko-sample-linux-arm64-${TAG}.flatpak" --clobber
 
+          sample/appimage/build.sh "${TAG}" "kepko-sample-linux-arm64-${TAG}.AppImage"
+          gh release upload "${TAG}" "kepko-sample-linux-arm64-${TAG}.AppImage" --clobber
+
+          sample/pacman/build.sh "${TAG}" "kepko-sample-linux-arm64-${TAG}.pkg.tar.zst"
+          gh release upload "${TAG}" "kepko-sample-linux-arm64-${TAG}.pkg.tar.zst" --clobber
+
   refresh-docs:
     name: Refresh Context7 Docs
     needs: publish
@@ -214,7 +226,11 @@ jobs:
 
       - name: Build Windows Targets
         shell: bash
-        run: ./gradlew :sample:composeApp:packageMsi :sample:composeApp:packageExe
+        run: |
+          ./gradlew \
+            :sample:composeApp:createDistributable \
+            :sample:composeApp:packageMsi \
+            :sample:composeApp:packageExe
 
       - name: Print jpackage Logs
         if: failure()
@@ -238,3 +254,7 @@ jobs:
 
           cp sample/composeApp/build/compose/binaries/main/exe/*.exe "kepko-sample-windows-${TAG}.exe"
           gh release upload "${TAG}" "kepko-sample-windows-${TAG}.exe" --clobber
+
+          # A portable copy of the app, with "Kepko" as the only top-level folder.
+          7z a -tzip "kepko-sample-windows-${TAG}.zip" ./sample/composeApp/build/compose/binaries/main/app/Kepko
+          gh release upload "${TAG}" "kepko-sample-windows-${TAG}.zip" --clobber
