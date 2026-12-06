@@ -17,7 +17,7 @@ if [[ $# -ne 2 ]]; then
 fi
 
 # RPM does not allow a hyphen in a version. A tilde is its way to mark a pre-release: 1.2.0~rc1 sorts before 1.2.0.
-VERSION="${1//-/\~}"
+VERSION="$(tr - '~' <<<"$1")"
 OUTPUT="$2"
 
 PACKAGE="kepko-sample"
