@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.lerp
 import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.color.LocalContentColor
+import glass.yasan.kepko.foundation.theme.KepkoTheme
 import glass.yasan.kepko.foundation.typography.LocalTextStyle
 import kotlin.math.roundToInt
 
@@ -72,7 +73,7 @@ internal fun TextFieldDecorationBox(
     val affixAlpha = if (hasAffix) transition.affixOpacity(hasLabel) else null
     val showPlaceholder by remember { derivedStateOf { (placeholderAlpha?.value ?: 0f) > 0f } }
     val showAffix by remember { derivedStateOf { (affixAlpha?.value ?: 0f) > 0f } }
-    val bodyLarge = ComponentTypography.bodyLarge
+    val bodyLarge = KepkoTheme.typography.bodyLarge
 
     fun color(resolve: TextFieldColors.(Boolean, Boolean, Boolean) -> Color): Color =
         colors.resolve(state.enabled, state.isError, focused)
@@ -146,7 +147,7 @@ private fun DecoratedLabel(
         label = "LabelContentColor",
         targetValueByState = { color },
     )
-    val textStyle = lerp(ComponentTypography.bodyLarge, ComponentTypography.bodySmall, progress?.value ?: 1f)
+    val textStyle = lerp(KepkoTheme.typography.bodyLarge, KepkoTheme.typography.bodySmall, progress?.value ?: 1f)
 
     Decoration(contentColor, textStyle) {
         Text(text = text, fontWeight = FontWeight.Medium)
