@@ -37,6 +37,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import glass.yasan.kepko.foundation.color.ProvideLocalContentColor
 import glass.yasan.kepko.resource.Strings
 
@@ -221,7 +222,7 @@ private fun Modifier.labelCutoutPadding(): Modifier =
 
 @Composable
 internal fun minimizedLabelHalfHeight(): Dp =
-    with(LocalDensity.current) { TextFieldTypography.MinimizedLabelLineHeight.toDp() / 2 }
+    with(LocalDensity.current) { ComponentTypography.BODY_SMALL_LINE_HEIGHT.sp.toDp() / 2 }
 
 @Suppress("FunctionName")
 internal fun <T> FastEffectsSpec() = spring<T>(dampingRatio = 1f, stiffness = FAST_EFFECTS_STIFFNESS)

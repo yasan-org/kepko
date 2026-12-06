@@ -25,12 +25,9 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.lerp
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import glass.yasan.kepko.foundation.color.LocalContentColor
 import glass.yasan.kepko.foundation.typography.LocalTextStyle
-import glass.yasan.kepko.resource.Fonts
 import kotlin.math.roundToInt
 
 internal class TextFieldSlots(
@@ -75,7 +72,7 @@ internal fun TextFieldDecorationBox(
     val affixAlpha = if (hasAffix) transition.affixOpacity(hasLabel) else null
     val showPlaceholder by remember { derivedStateOf { (placeholderAlpha?.value ?: 0f) > 0f } }
     val showAffix by remember { derivedStateOf { (affixAlpha?.value ?: 0f) > 0f } }
-    val bodyLarge = TextFieldTypography.bodyLarge
+    val bodyLarge = ComponentTypography.bodyLarge
 
     fun color(resolve: TextFieldColors.(Boolean, Boolean, Boolean) -> Color): Color =
         colors.resolve(state.enabled, state.isError, focused)
@@ -149,7 +146,7 @@ private fun DecoratedLabel(
         label = "LabelContentColor",
         targetValueByState = { color },
     )
-    val textStyle = lerp(TextFieldTypography.bodyLarge, TextFieldTypography.bodySmall, progress?.value ?: 1f)
+    val textStyle = lerp(ComponentTypography.bodyLarge, ComponentTypography.bodySmall, progress?.value ?: 1f)
 
     Decoration(contentColor, textStyle) {
         Text(text = text, fontWeight = FontWeight.Medium)
@@ -230,30 +227,6 @@ private enum class InputPhase {
     Focused,
     UnfocusedEmpty,
     UnfocusedNotEmpty,
-}
-
-internal object TextFieldTypography {
-
-    val MinimizedLabelLineHeight = 16.sp
-
-    val bodyLarge: TextStyle
-        @Composable get() = style(fontSize = 16, lineHeight = 24, letterSpacing = 0.5f)
-
-    val bodySmall: TextStyle
-        @Composable get() = style(fontSize = 12, lineHeight = 16, letterSpacing = 0.4f)
-
-    @Composable
-    private fun style(fontSize: Int, lineHeight: Int, letterSpacing: Float) = TextStyle(
-        fontFamily = Fonts.rubikFontFamily(),
-        fontWeight = FontWeight.Normal,
-        fontSize = fontSize.sp,
-        lineHeight = lineHeight.sp,
-        letterSpacing = letterSpacing.sp,
-        lineHeightStyle = LineHeightStyle(
-            alignment = LineHeightStyle.Alignment.Center,
-            trim = LineHeightStyle.Trim.None,
-        ),
-    )
 }
 
 private val OutlineCutoutPadding = 4.dp

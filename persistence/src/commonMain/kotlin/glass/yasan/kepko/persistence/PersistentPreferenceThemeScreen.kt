@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -303,7 +302,6 @@ private fun PersistentPreferenceThemeSystem(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PersistentPreferenceThemeStatic(
     persistence: PersistenceManager,
@@ -329,7 +327,6 @@ private fun PersistentPreferenceThemeStatic(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PersistentPreferenceThemeLight(
     persistence: PersistenceManager,
@@ -356,7 +353,6 @@ private fun PersistentPreferenceThemeLight(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PersistentPreferenceThemeDark(
     persistence: PersistenceManager,
