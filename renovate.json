@@ -56,11 +56,11 @@
       ]
     },
     "jvm-lts-floor": {
-      "description": "Reads the oldest Java LTS release Adoptium still maintains, as the only release: a library's JVM target moves only once that floor passes it",
-      "defaultRegistryUrlTemplate": "https://api.adoptium.net/v3/info/available_releases",
+      "description": "Reads the oldest Java LTS still inside its maintenance window, from the Eclipse Temurin end-of-life dates on endoflife.date, as the only release: a library's JVM target moves only once that floor passes it",
+      "defaultRegistryUrlTemplate": "https://endoflife.date/api/eclipse-temurin.json",
       "format": "json",
       "transformTemplates": [
-        "{\"releases\": [{\"version\": $string($min(available_lts_releases))}]}"
+        "{\"releases\": [{\"version\": $string($min($[lts = true and (eol = false or ($type(eol) = \"string\" ? eol > $substring($now(), 0, 10) : false))].$number(cycle)))}]}"
       ]
     }
   },
