@@ -177,7 +177,7 @@ Button(
 
 ## Detekt Rules
 
-An optional [detekt](https://detekt.dev) rule set that reports imports of Compose and Material declarations Kepko has its own counterpart for.
+An optional [detekt](https://detekt.dev) rule set for projects that use Kepko.
 
 ```kotlin
 detektPlugins("glass.yasan.kepko:detekt-rules:<version>")
