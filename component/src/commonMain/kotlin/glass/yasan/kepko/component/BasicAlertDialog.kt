@@ -1,17 +1,21 @@
 package glass.yasan.kepko.component
 
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.system.DialogScrimEffect
 import glass.yasan.kepko.foundation.system.withScrimColor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import androidx.compose.material3.BasicAlertDialog as Material3BasicAlertDialog
+import glass.yasan.kepko.resource.Strings
 
 @ExperimentalKepkoApi
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun BasicAlertDialog(
     onDismissRequest: () -> Unit,
@@ -21,12 +25,23 @@ public fun BasicAlertDialog(
 ) {
     val scrimColor = KepkoTheme.colors.scrim
 
-    Material3BasicAlertDialog(
+    Dialog(
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
         properties = properties.withScrimColor(scrimColor),
     ) {
+        val paneTitle = Strings.dialog
+
         DialogScrimEffect(scrimColor)
-        content()
+        Box(
+            modifier = modifier
+                .sizeIn(minWidth = DialogMinWidth, maxWidth = DialogMaxWidth)
+                .semantics { this.paneTitle = paneTitle },
+            propagateMinConstraints = true,
+        ) {
+            content()
+        }
     }
 }
+
+private val DialogMinWidth = 280.dp
+private val DialogMaxWidth = 560.dp
