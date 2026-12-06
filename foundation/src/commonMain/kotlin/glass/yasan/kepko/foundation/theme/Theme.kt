@@ -14,7 +14,6 @@ import glass.yasan.kepko.foundation.color.LocalColors
 import glass.yasan.kepko.foundation.color.LocalContentColor
 import glass.yasan.kepko.foundation.dimension.Dimensions
 import glass.yasan.kepko.foundation.dimension.LocalDimensions
-import glass.yasan.kepko.foundation.annotation.InternalKepkoApi
 import glass.yasan.kepko.foundation.indication.ripple
 import glass.yasan.kepko.foundation.shape.LocalShapes
 import glass.yasan.kepko.foundation.shape.Shapes
