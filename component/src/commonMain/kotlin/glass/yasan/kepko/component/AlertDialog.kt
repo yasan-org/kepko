@@ -1,6 +1,22 @@
 package glass.yasan.kepko.component
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.takeOrElse
+import glass.yasan.kepko.foundation.color.LocalContentColor
+import glass.yasan.kepko.foundation.color.LocalMinimumInteractiveComponentSize
+import glass.yasan.kepko.foundation.typography.LocalTextStyle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
@@ -8,10 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.DialogProperties
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.border.border
-import glass.yasan.kepko.foundation.system.DialogScrimEffect
-import glass.yasan.kepko.foundation.system.withScrimColor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import androidx.compose.material3.AlertDialog as Material3AlertDialog
 
 @ExperimentalKepkoApi
 @Composable
@@ -95,25 +108,97 @@ public fun AlertDialog(
         width = borderThickness,
     )
 
-    val scrimColor = KepkoTheme.colors.scrim
-
-    Material3AlertDialog(
+    BasicAlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            DialogScrimEffect(scrimColor)
-            confirmButton()
-        },
         modifier = outlinedModifier,
-        dismissButton = dismissButton,
-        icon = icon,
-        title = title,
-        text = text,
-        shape = shape,
-        containerColor = colors.containerColor,
-        iconContentColor = colors.iconContentColor,
-        titleContentColor = colors.titleContentColor,
-        textContentColor = colors.textContentColor,
-        tonalElevation = tonalElevation,
-        properties = properties.withScrimColor(scrimColor),
-    )
+        properties = properties,
+    ) {
+        Surface(
+            shape = shape,
+            color = colors.containerColor,
+            tonalElevation = tonalElevation,
+        ) {
+            Column(modifier = Modifier.padding(DialogPadding)) {
+                icon?.let {
+                    DialogSlot(
+                        color = colors.iconContentColor,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    ) {
+                        Box(modifier = Modifier.padding(bottom = DialogSlotSpacing)) { it() }
+                    }
+                }
+                title?.let {
+                    DialogSlot(
+                        color = colors.titleContentColor,
+                        textStyle = ComponentTypography.headlineSmall,
+                        modifier = Modifier.align(if (icon == null) Alignment.Start else Alignment.CenterHorizontally),
+                    ) {
+                        Box(modifier = Modifier.padding(bottom = DialogSlotSpacing)) { it() }
+                    }
+                }
+                text?.let {
+                    DialogSlot(
+                        color = colors.textContentColor,
+                        textStyle = ComponentTypography.bodyMedium,
+                        modifier = Modifier.weight(weight = 1f, fill = false).align(Alignment.Start),
+                    ) {
+                        Box(modifier = Modifier.padding(bottom = DialogPadding)) { it() }
+                    }
+                }
+                DialogSlot(
+                    color = LocalContentColor.current,
+                    textStyle = ComponentTypography.labelLarge,
+                    modifier = Modifier.align(Alignment.End),
+                ) {
+                    DialogButtons(confirmButton = confirmButton, dismissButton = dismissButton)
+                }
+            }
+        }
+    }
 }
+
+@Composable
+private fun DialogSlot(
+    color: Color,
+    modifier: Modifier,
+    textStyle: TextStyle? = null,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(
+        LocalContentColor provides color,
+        LocalTextStyle provides LocalTextStyle.current.merge(textStyle),
+    ) {
+        Box(modifier = modifier) { content() }
+    }
+}
+
+/**
+ * Lays the buttons out from the end, wrapping onto more rows when they do not fit, with the confirm button last.
+ */
+@Composable
+private fun DialogButtons(
+    confirmButton: @Composable () -> Unit,
+    dismissButton: @Composable (() -> Unit)?,
+) {
+    val layoutDirection = LocalLayoutDirection.current
+    val flipped = if (layoutDirection == LayoutDirection.Ltr) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val touchTargetPadding = LocalMinimumInteractiveComponentSize.current.takeOrElse { 0.dp } -
+        ButtonPrimitiveDefaults.MinHeight
+    val rowSpacing = (DialogButtonSpacing - touchTargetPadding).coerceIn(0.dp, DialogButtonSpacing)
+
+    CompositionLocalProvider(LocalLayoutDirection provides flipped) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(DialogButtonSpacing),
+            verticalArrangement = Arrangement.spacedBy(rowSpacing),
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                confirmButton()
+                dismissButton?.invoke()
+            }
+        }
+    }
+}
+
+private val DialogPadding = 24.dp
+private val DialogSlotSpacing = 16.dp
+private val DialogButtonSpacing = 8.dp
