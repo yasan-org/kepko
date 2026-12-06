@@ -10,7 +10,7 @@ jobs:
     steps:
       - name: Trigger Context7 Refresh
         run: |
-          curl -sS -f -X POST https://context7.com/api/v1/refresh \
+          curl -sS --fail-with-body -X POST https://context7.com/api/v1/refresh \
             -H "Authorization: Bearer ${{ secrets.CONTEXT7_API_KEY }}" \
             -H "Content-Type: application/json" \
             -d '{"libraryName": "/yasan-org/kepko"}'
