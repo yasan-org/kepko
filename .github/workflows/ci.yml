@@ -58,7 +58,7 @@ jobs:
         run: ./gradlew jvmJar
 
       - name: Test
-        run: ./gradlew jvmTest
+        run: ./gradlew jvmTest :detekt-rules:test
 
       - name: Generate Coverage Report
         if: ${{ !cancelled() && !contains(github.event.pull_request.labels.*.name, 'dependencies') }}
@@ -86,7 +86,7 @@ jobs:
         with:
           token: ${{ env.CODECOV_TOKEN }}
           report_type: test_results
-          files: "**/build/test-results/jvmTest/TEST-*.xml"
+          files: "**/build/test-results/jvmTest/TEST-*.xml,**/build/test-results/test/TEST-*.xml"
 
       - name: Upload Test Results to Codecov (OIDC)
         if: ${{ !cancelled() && env.CODECOV_TOKEN == '' && !contains(github.event.pull_request.labels.*.name, 'dependencies') }}
@@ -94,7 +94,7 @@ jobs:
         with:
           use_oidc: true
           report_type: test_results
-          files: "**/build/test-results/jvmTest/TEST-*.xml"
+          files: "**/build/test-results/jvmTest/TEST-*.xml,**/build/test-results/test/TEST-*.xml"
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7

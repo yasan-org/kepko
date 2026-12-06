@@ -56,3 +56,8 @@ style:
   UnusedPrivateFunction:
     allowedNames: '.*Preview'
     ignoreAnnotated: ['Preview']
+
+# The components wrap the Material declarations the rule reports.
+kepko:
+  UseKepko:
+    excludes: ['**/glass/yasan/kepko/component/**']

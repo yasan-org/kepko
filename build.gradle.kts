@@ -7,6 +7,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 plugins {
     alias(libs.plugins.jetbrains.kotlin.compose) apply false
     alias(libs.plugins.jetbrains.kotlin.multiplatform) apply false
+    alias(libs.plugins.jetbrains.kotlin.jvm) apply false
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.kotlin.multiplatform.library) apply false
     alias(libs.plugins.jetbrains.compose) apply false
@@ -31,6 +32,9 @@ dependencies {
     kover(project(":serialization"))
     kover(project(":persistence"))
     kover(project(":navigation"))
+    kover(project(":detekt-rules"))
+
+    detektPlugins(project(":detekt-rules"))
 }
 
 dokka {
@@ -43,10 +47,7 @@ dokka {
 detekt {
     buildUponDefaultConfig = true
     allRules = false
-    config.setFrom(
-        "$projectDir/detekt/detekt.yml",
-        "$projectDir/detekt/detekt-kepko.yml",
-    )
+    config.setFrom("$projectDir/detekt-rules/config/detekt.yml")
     autoCorrect = true
 }
 
@@ -59,10 +60,7 @@ fun Project.configureDetekt() {
     pluginManager.apply("dev.detekt")
     detekt {
         buildUponDefaultConfig = true
-        config.setFrom(
-            "$rootDir/detekt/detekt.yml",
-            "$rootDir/detekt/detekt-kepko.yml",
-        )
+        config.setFrom("$rootDir/detekt-rules/config/detekt.yml")
         source.from(
             "src/androidMain/kotlin",
             "src/androidTest/kotlin",
@@ -73,8 +71,14 @@ fun Project.configureDetekt() {
             "src/iosTest/kotlin",
             "src/jvmAndroidMain/kotlin",
             "src/jvmMain/kotlin",
-            "src/jvmTest/kotlin"
+            "src/jvmTest/kotlin",
+            "src/main/kotlin",
+            "src/test/kotlin",
         )
+    }
+    // `:detekt-rules` loads itself too: detekt rejects the yml's `kepko` key without the rule set.
+    dependencies {
+        "detektPlugins"(project(":detekt-rules"))
     }
 }
 
