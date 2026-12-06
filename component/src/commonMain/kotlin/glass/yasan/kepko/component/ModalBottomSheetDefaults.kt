@@ -24,7 +24,7 @@ public object ModalBottomSheetDefaults {
         @Composable get() = KepkoTheme.colors.scrim
 
     public val contentWindowInsets: WindowInsets
-        @Composable get() = Material3BottomSheetDefaults.windowInsets
+        @Composable get() = Material3BottomSheetDefaults.modalWindowInsets
 
     @Composable
     public fun colors(

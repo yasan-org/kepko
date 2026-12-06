@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +26,7 @@ public fun PreferenceRadioGroupPicker(
     onSelectId: (String) -> Unit,
     leadingIcon: Painter,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    sheetState: SheetState = rememberDefaultModalBottomSheetState(),
     description: String? = null,
     badge: Badge? = null,
     enabled: Boolean = true,
@@ -63,7 +62,7 @@ public fun PreferenceRadioGroupPicker(
     items: List<PreferenceRadioGroupItem>,
     onSelectId: (String) -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    sheetState: SheetState = rememberDefaultModalBottomSheetState(),
     description: String? = null,
     badge: Badge? = null,
     enabled: Boolean = true,
@@ -93,7 +92,7 @@ private fun PreferenceRadioGroupPickerContent(
     items: List<PreferenceRadioGroupItem>,
     onSelectId: (String) -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    sheetState: SheetState = rememberDefaultModalBottomSheetState(),
     description: String? = null,
     badge: Badge? = null,
     enabled: Boolean = true,

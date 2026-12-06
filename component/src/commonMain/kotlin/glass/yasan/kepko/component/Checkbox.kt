@@ -54,6 +54,7 @@ public fun Checkbox(
             disabledBorderColor = colors.disabledBorderColor,
             disabledUncheckedBorderColor = colors.disabledUncheckedBorderColor,
             disabledIndeterminateBorderColor = colors.disabledIndeterminateBorderColor,
+            disabledCheckmarkColor = checkedCheckmarkColor,
         ),
         modifier = modifier,
     )

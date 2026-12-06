@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.theme.KepkoTheme
 import androidx.compose.material3.Slider as Material3Slider
 import androidx.compose.material3.SliderDefaults as Material3SliderDefaults
+import androidx.compose.material3.SliderState as Material3SliderState
 
 @Composable
 public fun Slider(
@@ -37,13 +38,14 @@ public fun Slider(
     val animatedValue by animateFloatAsState(value)
     val focusManager = LocalFocusManager.current
 
+    val state = remember(steps, valueRange) { Material3SliderState(animatedValue, steps, valueRange) }
+    state.value = animatedValue
+
     Material3Slider(
-        value = animatedValue,
+        state = state,
         onValueChange = onValueChange,
         onValueChangeFinished = onValueChangeFinished,
         enabled = enabled,
-        valueRange = valueRange,
-        steps = steps,
         interactionSource = interactionSource,
         colors = Material3SliderDefaults.colors(
             activeTickColor = KepkoTheme.colors.foreground,

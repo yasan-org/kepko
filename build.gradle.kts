@@ -2,6 +2,7 @@ import com.vanniktech.maven.publish.DeploymentValidation
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.gradle.plugins.signing.Sign
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
@@ -95,6 +96,13 @@ fun Project.configureJavaTarget() {
     }
 }
 
+// Every Kotlin compilation of every module, on every target and in tests, fails on a warning.
+fun Project.configureWarningsAsErrors() {
+    tasks.withType<KotlinCompilationTask<*>>().configureEach {
+        compilerOptions.allWarningsAsErrors.set(true)
+    }
+}
+
 fun Project.configurePublishing() {
     pluginManager.apply("com.vanniktech.maven.publish")
     configure<MavenPublishBaseExtension> {
@@ -150,6 +158,7 @@ subprojects {
 
     configureDetekt()
     configureJavaTarget()
+    configureWarningsAsErrors()
 
     if (isSample.not()) {
         pluginManager.apply("org.jetbrains.dokka")

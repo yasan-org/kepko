@@ -58,6 +58,7 @@ kotlin {
         val commonMain = getByName("commonMain") {
             dependencies {
                 api(project(":component"))
+                implementation(libs.jetbrains.compose.foundation)
                 api(libs.jetbrains.compose.runtime)
                 api(libs.jetbrains.compose.ui)
                 api(libs.kotlinx.serialization.json)
