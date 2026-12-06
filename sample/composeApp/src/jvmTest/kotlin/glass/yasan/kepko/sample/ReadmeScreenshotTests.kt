@@ -19,6 +19,8 @@ internal class ReadmeScreenshotTests {
         private const val DENSITY = 1.5f
         const val LOREM_IPSUM = "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
 
+        // The scanner's JVM module is deprecated without a replacement for desktop previews.
+        @Suppress("DEPRECATION")
         private val previews by lazy {
             JvmAnnotationScanner("glass.yasan.kepko.sample.readme.ReadmePreview")
                 .scanPackageTrees("glass.yasan.kepko.sample.readme")
