@@ -104,7 +104,6 @@ jobs:
           ./gradlew \
             :sample:composeApp:createDistributable \
             :sample:composeApp:packageDeb \
-            :sample:composeApp:packageRpm \
             :sample:androidApp:assembleRelease \
             :sample:composeApp:wasmJsBrowserDistribution \
             :sample:composeApp:jsBrowserDistribution
@@ -114,10 +113,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          cp sample/composeApp/build/compose/binaries/main/deb/*.deb "kepko-sample-linux-x86_64-${TAG}.deb"
+          sample/deb/build.sh "kepko-sample-linux-x86_64-${TAG}.deb"
           gh release upload "${TAG}" "kepko-sample-linux-x86_64-${TAG}.deb" --clobber
 
-          cp sample/composeApp/build/compose/binaries/main/rpm/*.rpm "kepko-sample-linux-x86_64-${TAG}.rpm"
+          sample/rpm/build.sh "${TAG}" "kepko-sample-linux-x86_64-${TAG}.rpm"
           gh release upload "${TAG}" "kepko-sample-linux-x86_64-${TAG}.rpm" --clobber
 
           tar -czf "kepko-sample-linux-x86_64-${TAG}.tar.gz" \
@@ -175,18 +174,17 @@ jobs:
         run: |
           ./gradlew \
             :sample:composeApp:createDistributable \
-            :sample:composeApp:packageDeb \
-            :sample:composeApp:packageRpm
+            :sample:composeApp:packageDeb
 
       - name: Upload to GitHub Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          cp sample/composeApp/build/compose/binaries/main/deb/*.deb "kepko-sample-linux-arm64-${TAG}.deb"
+          sample/deb/build.sh "kepko-sample-linux-arm64-${TAG}.deb"
           gh release upload "${TAG}" "kepko-sample-linux-arm64-${TAG}.deb" --clobber
 
-          cp sample/composeApp/build/compose/binaries/main/rpm/*.rpm "kepko-sample-linux-arm64-${TAG}.rpm"
+          sample/rpm/build.sh "${TAG}" "kepko-sample-linux-arm64-${TAG}.rpm"
           gh release upload "${TAG}" "kepko-sample-linux-arm64-${TAG}.rpm" --clobber
 
           tar -czf "kepko-sample-linux-arm64-${TAG}.tar.gz" \
