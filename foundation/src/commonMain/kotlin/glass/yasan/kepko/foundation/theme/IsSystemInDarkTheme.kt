@@ -1,4 +1,4 @@
-@file:Suppress("ForbiddenImport")
+@file:Suppress("UseKepko")
 
 package glass.yasan.kepko.foundation.theme
 

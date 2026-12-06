@@ -175,6 +175,22 @@ Button(
 )
 ```
 
+## Detekt Rules
+
+An optional [detekt](https://detekt.dev) rule set that reports imports of Compose and Material declarations Kepko has its own counterpart for, such as `androidx.compose.material3.Button`, and names the Kepko declaration to use instead. It is built against detekt 2.
+
+```kotlin
+detektPlugins("glass.yasan.kepko:detekt-rules:<version>")
+```
+
+The [`UseKepko`](https://github.com/yasan-org/kepko/blob/main/detekt-rules/src/main/kotlin/glass/yasan/kepko/detekt/rules/UseKepkoRule.kt) rule is active as soon as the dependency is added. To leave some files out, set `excludes` in your detekt config:
+
+```yaml
+kepko:
+  UseKepko:
+    excludes: ['**/designsystem/**']
+```
+
 ## Sample Project
 
 Explore Kepko in a real project with the included [sample project](https://github.com/yasan-org/kepko/tree/main/sample).
