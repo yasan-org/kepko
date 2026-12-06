@@ -11,6 +11,9 @@ public object Strings {
     public val goBack: String
         @Composable get() = stringResource(Res.string.go_back)
 
+    public val invalidInput: String
+        @Composable get() = stringResource(Res.string.invalid_input)
+
     public val enabled: String
         @Composable get() = stringResource(Res.string.enabled)
 

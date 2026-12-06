@@ -58,4 +58,5 @@
     <string name="disabled">Disabled</string>
     <string name="grayscale_enabled">Grayscale enabled</string>
     <string name="grayscale_disabled">Grayscale disabled</string>
+    <string name="invalid_input">Invalid input</string>
 </resources>

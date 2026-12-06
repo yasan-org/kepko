@@ -22,12 +22,8 @@ import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.icons.Icons
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.border.border
-import glass.yasan.kepko.foundation.color.ProvideLocalContentColor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
 import glass.yasan.kepko.foundation.typography.LocalTextStyle
-import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.TextField as Material3TextField
-import androidx.compose.material3.TextFieldDefaults as Material3TextFieldDefaults
 
 @ExperimentalKepkoApi
 @Composable
@@ -54,40 +50,28 @@ public fun TextField(
     colors: TextFieldColors = TextFieldDefaults.colors(),
     interactionSource: MutableInteractionSource? = null,
 ) {
-    val contentColor = if (enabled) KepkoTheme.colors.content else KepkoTheme.colors.contentDisabled
-
-    ProvideLocalContentColor(color = contentColor) {
-        Material3TextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier.border(shape = shape),
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = textStyle,
-            isError = isError,
-            label = label?.let {
-                {
-                    Text(
-                        text = it,
-                        fontWeight = Medium,
-                    )
-                }
-            },
+    TextFieldImpl(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.border(shape = shape),
+        state = TextFieldStatus(enabled = enabled, readOnly = readOnly, isError = isError),
+        decorations = TextFieldDecorations(
+            label = label,
             placeholder = placeholder,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             prefix = prefix,
             suffix = suffix,
-            singleLine = singleLine,
-            maxLines = maxLines,
-            minLines = minLines,
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            shape = shape,
-            interactionSource = interactionSource,
-            colors = colors,
-        )
-    }
+        ),
+        lines = TextFieldLines(singleLine = singleLine, maxLines = maxLines, minLines = minLines),
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        textStyle = textStyle,
+        shape = shape,
+        colors = colors,
+        interactionSource = interactionSource,
+        outlined = false,
+    )
 }
 
 @ExperimentalKepkoApi
@@ -114,39 +98,29 @@ public fun TextField(
     colors: TextFieldColors = TextFieldDefaults.colors(),
     interactionSource: MutableInteractionSource? = null,
 ) {
-    val contentColor = if (enabled) KepkoTheme.colors.content else KepkoTheme.colors.contentDisabled
-
-    ProvideLocalContentColor(color = contentColor) {
-        Material3TextField(
-            state = state,
-            modifier = modifier.border(shape = shape),
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = textStyle,
-            isError = isError,
-            label = label?.let {
-                {
-                    Text(
-                        text = it,
-                        fontWeight = Medium,
-                    )
-                }
-            },
+    TextFieldImpl(
+        state = state,
+        modifier = modifier.border(shape = shape),
+        stateStatus = TextFieldStatus(enabled = enabled, readOnly = readOnly, isError = isError),
+        decorations = TextFieldDecorations(
+            label = label,
             placeholder = placeholder,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             prefix = prefix,
             suffix = suffix,
-            inputTransformation = inputTransformation,
-            outputTransformation = outputTransformation,
-            keyboardOptions = keyboardOptions,
-            onKeyboardAction = onKeyboardAction,
-            lineLimits = lineLimits,
-            shape = shape,
-            interactionSource = interactionSource,
-            colors = colors,
-        )
-    }
+        ),
+        inputTransformation = inputTransformation,
+        outputTransformation = outputTransformation,
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction,
+        lineLimits = lineLimits,
+        textStyle = textStyle,
+        shape = shape,
+        colors = colors,
+        interactionSource = interactionSource,
+        outlined = false,
+    )
 }
 
 public object TextFieldDefaults {
@@ -191,7 +165,7 @@ public object TextFieldDefaults {
         unfocusedSuffixColor: Color = KepkoTheme.colors.contentSubtle,
         disabledSuffixColor: Color = KepkoTheme.colors.contentDisabled,
         errorSuffixColor: Color = KepkoTheme.colors.content,
-    ): TextFieldColors = Material3TextFieldDefaults.colors(
+    ): TextFieldColors = TextFieldColors(
         focusedContainerColor = focusedContainerColor,
         unfocusedContainerColor = unfocusedContainerColor,
         disabledContainerColor = disabledContainerColor,
