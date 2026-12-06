@@ -3,6 +3,7 @@ package glass.yasan.kepko.foundation.color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Measurable
@@ -18,15 +19,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import kotlin.math.roundToInt
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize as Material3LocalMinimumInteractiveComponentSize
 
 /**
  * The smallest size an interactive component takes up in layout, so that it stays easy to hit.
  *
  * Provide `0.dp` or [Dp.Unspecified] to switch the reservation off.
  */
-public val LocalMinimumInteractiveComponentSize: ProvidableCompositionLocal<Dp>
-    get() = Material3LocalMinimumInteractiveComponentSize
+public val LocalMinimumInteractiveComponentSize: ProvidableCompositionLocal<Dp> =
+    staticCompositionLocalOf { DefaultMinimumInteractiveComponentSize }
 
 @Composable
 public fun ProvideLocalMinimumInteractiveComponentSize(
@@ -92,3 +92,5 @@ private class MinimumInteractiveComponentSizeNode :
         }
     }
 }
+
+private val DefaultMinimumInteractiveComponentSize = 48.dp
