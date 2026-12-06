@@ -16,3 +16,9 @@ gradlePlugin {
         }
     }
 }
+
+kotlin {
+    compilerOptions {
+        allWarningsAsErrors.set(true)
+    }
+}

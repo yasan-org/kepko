@@ -13,6 +13,8 @@ import kotlin.test.Test
 internal class PreviewScreenshotTests {
 
     companion object {
+        // The scanner's JVM module is deprecated without a replacement for desktop previews.
+        @Suppress("DEPRECATION")
         private val previews by lazy {
             JvmAnnotationScanner("glass.yasan.kepko.component.PreviewWithTest")
                 .scanPackageTrees("glass.yasan.kepko.component")
