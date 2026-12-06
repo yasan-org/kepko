@@ -9,8 +9,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Context7 Refresh
+        env:
+          CONTEXT7_API_KEY: ${{ secrets.CONTEXT7_API_KEY }}
         run: |
-          curl -sS --fail-with-body -X POST https://context7.com/api/v1/refresh \
-            -H "Authorization: Bearer ${{ secrets.CONTEXT7_API_KEY }}" \
+          status=0
+          response="$(curl -sS --fail-with-body -X POST https://context7.com/api/v1/refresh \
+            -H "Authorization: Bearer ${CONTEXT7_API_KEY}" \
             -H "Content-Type: application/json" \
-            -d '{"libraryName": "/yasan-org/kepko"}'
+            -d '{"libraryName": "/yasan-org/kepko"}')" || status=$?
+          echo "${response}"
+
+          # Context7 refreshes a library at most once every 10 days. A release inside that window is not a failure.
+          if [[ "${status}" -ne 0 ]]; then
+            if [[ "$(jq -r '.error // empty' <<<"${response}" 2>/dev/null)" == "too-early" ]]; then
+              echo "::notice::Context7 skipped the refresh: $(jq -r '.message' <<<"${response}")"
+              exit 0
+            fi
+            exit "${status}"
+          fi
