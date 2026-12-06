@@ -200,12 +200,6 @@ jobs:
           sample/pacman/build.sh "${TAG}" "kepko-sample-linux-arm64-${TAG}.pkg.tar.zst"
           gh release upload "${TAG}" "kepko-sample-linux-arm64-${TAG}.pkg.tar.zst" --clobber
 
-  refresh-docs:
-    name: Refresh Context7 Docs
-    needs: publish
-    uses: ./.github/workflows/context7.yml
-    secrets: inherit
-
   sample-windows:
     name: Sample App (Windows)
     needs: publish
@@ -256,3 +250,39 @@ jobs:
           # A portable copy of the app, with "Kepko" as the only top-level folder.
           7z a -tzip "kepko-sample-windows-${TAG}.zip" ./sample/composeApp/build/compose/binaries/main/app/Kepko
           gh release upload "${TAG}" "kepko-sample-windows-${TAG}.zip" --clobber
+
+  # Starts the Publish workflow of yasan-org/packages, which serves the sample app through package managers.
+  # It needs every file of the release, so it waits for all the sample apps.
+  refresh-packages:
+    name: Refresh Packages
+    needs: [sample-macos, sample-linux, sample-linux-arm64, sample-windows]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      # The default token cannot reach another repository.
+      - name: Create Bot Token
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          owner: yasan-org
+          repositories: packages
+
+      - name: Request the Refresh
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh api repos/yasan-org/packages/dispatches \
+            -f event_type=app-release \
+            -f "client_payload[repository]=${GITHUB_REPOSITORY}" \
+            -f "client_payload[tag]=${TAG}"
+
+  # Runs last, and also when a sample app or the packages refresh failed: the library itself is published by then.
+  refresh-docs:
+    name: Refresh Context7 Docs
+    needs: [publish, refresh-packages]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    uses: ./.github/workflows/context7.yml
+    secrets: inherit
