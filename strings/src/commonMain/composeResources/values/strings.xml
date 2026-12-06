@@ -59,4 +59,10 @@
     <string name="grayscale_enabled">Grayscale enabled</string>
     <string name="grayscale_disabled">Grayscale disabled</string>
     <string name="invalid_input">Invalid input</string>
+    <string name="dialog">Dialog</string>
+    <string name="bottom_sheet">Bottom sheet</string>
+    <string name="bottom_sheet_close">Close sheet</string>
+    <string name="bottom_sheet_dismiss">Dismiss bottom sheet</string>
+    <string name="bottom_sheet_expand">Expand bottom sheet</string>
+    <string name="bottom_sheet_collapse">Collapse bottom sheet</string>
 </resources>

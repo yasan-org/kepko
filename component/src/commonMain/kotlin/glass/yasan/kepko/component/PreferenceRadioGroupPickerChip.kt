@@ -11,10 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,7 +32,6 @@ import glass.yasan.kepko.icons.Icons
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
-@OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalKepkoApi
 @Composable
 public fun PreferenceRadioGroupPickerChip(
@@ -46,7 +41,7 @@ public fun PreferenceRadioGroupPickerChip(
     onSelectId: (String) -> Unit,
     leadingIcon: Painter,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
+    sheetState: SheetState = rememberModalBottomSheetState(),
     description: String? = null,
     enabled: Boolean = true,
     closeOnSelection: Boolean = true,
@@ -80,7 +75,6 @@ public fun PreferenceRadioGroupPickerChip(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalKepkoApi
 @Composable
 public fun PreferenceRadioGroupPickerChip(
@@ -89,7 +83,7 @@ public fun PreferenceRadioGroupPickerChip(
     items: List<PreferenceRadioGroupItem>,
     onSelectId: (String) -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
+    sheetState: SheetState = rememberModalBottomSheetState(),
     description: String? = null,
     enabled: Boolean = true,
     closeOnSelection: Boolean = true,
@@ -117,7 +111,6 @@ public fun PreferenceRadioGroupPickerChip(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalKepkoApi
 @Composable
 private fun PreferenceRadioGroupPickerChipContent(
@@ -126,7 +119,7 @@ private fun PreferenceRadioGroupPickerChipContent(
     items: List<PreferenceRadioGroupItem>,
     onSelectId: (String) -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
+    sheetState: SheetState = rememberModalBottomSheetState(),
     description: String? = null,
     enabled: Boolean = true,
     closeOnSelection: Boolean = true,
@@ -363,7 +356,6 @@ internal fun PreferenceRadioGroupPickerChipSolarizedDarkPreview() {
     KepkoTheme(palette = SOLARIZED_DARK) { CompactPreviewContent() }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CompactPreviewContent() {
     val items = listOf(
