@@ -124,7 +124,7 @@ private fun SubcomposeMeasureScope.measureScaffold(
 
     val overlaysBottomBar = bottomBarHeight == null || fabPosition == FabPosition.EndOverlay
     val fabOffsetFromBottom = fabPlacement?.let {
-        it.height + FabSpacing.roundToPx() + if (overlaysBottomBar) bottomInset else (bottomBarHeight ?: 0)
+        it.height + FabSpacing.roundToPx() + if (overlaysBottomBar) bottomInset else bottomBarHeight
     }
     val snackbarBottom = fabOffsetFromBottom ?: bottomBarHeight ?: bottomInset
     val snackbarOffsetFromBottom = if (snackbarHeight == 0) 0 else snackbarHeight + snackbarBottom

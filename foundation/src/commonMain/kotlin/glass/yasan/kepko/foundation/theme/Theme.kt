@@ -1,14 +1,12 @@
-@file:Suppress("ForbiddenImport")
-
 package glass.yasan.kepko.foundation.theme
 
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import glass.yasan.kepko.foundation.color.Colors
 import glass.yasan.kepko.foundation.color.LocalColors
 import glass.yasan.kepko.foundation.color.LocalContentColor
@@ -17,6 +15,9 @@ import glass.yasan.kepko.foundation.dimension.LocalDimensions
 import glass.yasan.kepko.foundation.indication.ripple
 import glass.yasan.kepko.foundation.shape.LocalShapes
 import glass.yasan.kepko.foundation.shape.Shapes
+import glass.yasan.kepko.foundation.typography.LocalTextStyle
+import glass.yasan.kepko.foundation.typography.LocalTypography
+import glass.yasan.kepko.foundation.typography.Typography
 import glass.yasan.kepko.foundation.typography.rubikTypography
 
 @Composable
@@ -57,23 +58,30 @@ public fun KepkoTheme(
     colors: Colors,
     dimensions: Dimensions = KepkoTheme.dimensions,
     shapes: Shapes = KepkoTheme.shapes,
-    material3ColorScheme: ColorScheme = colors.toMaterial3ColorScheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = material3ColorScheme,
-        typography = rubikTypography(),
-    ) {
-        CompositionLocalProvider(
-            LocalColors provides colors,
-            LocalDimensions provides dimensions,
-            LocalShapes provides shapes,
-            LocalContentColor provides colors.content,
-            LocalIndication provides ripple(),
-            content = content,
+    val typography = rubikTypography()
+    val selectionColors = remember(colors.content) {
+        TextSelectionColors(
+            handleColor = colors.content,
+            backgroundColor = colors.content.copy(alpha = TEXT_SELECTION_BACKGROUND_ALPHA),
         )
     }
+
+    CompositionLocalProvider(
+        LocalColors provides colors,
+        LocalDimensions provides dimensions,
+        LocalShapes provides shapes,
+        LocalTypography provides typography,
+        LocalContentColor provides colors.content,
+        LocalTextStyle provides LocalTextStyle.current.merge(typography.bodyLarge),
+        LocalTextSelectionColors provides selectionColors,
+        LocalIndication provides ripple(),
+        content = content,
+    )
 }
+
+private const val TEXT_SELECTION_BACKGROUND_ALPHA = 0.4f
 
 public object KepkoTheme {
 
@@ -92,29 +100,9 @@ public object KepkoTheme {
         @ReadOnlyComposable
         get() = LocalShapes.current
 
-}
+    public val typography: Typography
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalTypography.current
 
-@Composable
-public fun Colors.toMaterial3ColorScheme(): ColorScheme = colorScheme.copy(
-    error = danger,
-    onError = onDanger,
-    background = midground,
-    inverseOnSurface = foreground,
-    inverseSurface = inverseForeground,
-    onBackground = content,
-    onSurface = content,
-    onSurfaceVariant = content,
-    outline = outline,
-    outlineVariant = outline,
-    scrim = scrim,
-    surface = foreground,
-    surfaceBright = foreground,
-    surfaceContainer = midground,
-    surfaceContainerHigh = midground,
-    surfaceContainerHighest = midground,
-    surfaceContainerLow = midground,
-    surfaceContainerLowest = midground,
-    surfaceDim = midground,
-    surfaceTint = midground,
-    surfaceVariant = midground,
-)
+}
