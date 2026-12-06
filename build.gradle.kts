@@ -77,6 +77,7 @@ fun Project.configureDetekt() {
         )
     }
     // `:detekt-rules` loads itself too: detekt rejects the yml's `kepko` key without the rule set.
+    // After editing a rule, run `./gradlew --stop`: the daemon keeps the old rule set loaded.
     dependencies {
         "detektPlugins"(project(":detekt-rules"))
     }

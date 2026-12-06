@@ -183,13 +183,16 @@ An optional [detekt](https://detekt.dev) rule set that reports imports of Compos
 detektPlugins("glass.yasan.kepko:detekt-rules:<version>")
 ```
 
-The [`UseKepko`](https://github.com/yasan-org/kepko/blob/main/detekt-rules/src/main/kotlin/glass/yasan/kepko/detekt/rules/UseKepkoRule.kt) rule is active as soon as the dependency is added. To leave some files out, set `excludes` in your detekt config:
+With `buildUponDefaultConfig = true`, the [`UseKepko`](https://github.com/yasan-org/kepko/blob/main/detekt-rules/src/main/kotlin/glass/yasan/kepko/detekt/rules/UseKepkoRule.kt) rule is active as soon as the dependency is added. Otherwise switch it on in your detekt config, which is also where to leave some files out:
 
 ```yaml
 kepko:
   UseKepko:
+    active: true
     excludes: ['**/designsystem/**']
 ```
+
+Only exact imports are reported. A wildcard import such as `androidx.compose.material3.*` is not, so pair the rule with detekt's `WildcardImport`.
 
 ## Sample Project
 
