@@ -1,6 +1,8 @@
 import com.vanniktech.maven.publish.DeploymentValidation
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.gradle.plugins.signing.Sign
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
     alias(libs.plugins.jetbrains.kotlin.compose) apply false
@@ -76,6 +78,18 @@ fun Project.configureDetekt() {
     }
 }
 
+// The desktop and Android bytecode of every module targets the Java version in the catalog.
+fun Project.configureJavaTarget() {
+    val javaTarget = rootProject.libs.versions.java.target.get()
+    tasks.withType<KotlinJvmCompile>().configureEach {
+        compilerOptions.jvmTarget.set(JvmTarget.fromTarget(javaTarget))
+    }
+    tasks.withType<JavaCompile>().configureEach {
+        sourceCompatibility = javaTarget
+        targetCompatibility = javaTarget
+    }
+}
+
 fun Project.configurePublishing() {
     pluginManager.apply("com.vanniktech.maven.publish")
     configure<MavenPublishBaseExtension> {
@@ -130,6 +144,7 @@ subprojects {
     val isSample = path.contains("sample")
 
     configureDetekt()
+    configureJavaTarget()
 
     if (isSample.not()) {
         pluginManager.apply("org.jetbrains.dokka")
