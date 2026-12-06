@@ -1,22 +1,24 @@
 package glass.yasan.kepko.component
 
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
+import glass.yasan.kepko.foundation.system.ModalBottomSheetProperties
 import glass.yasan.kepko.foundation.system.hostSystemBarsModalBottomSheetProperties
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import androidx.compose.material3.BottomSheetDefaults as Material3BottomSheetDefaults
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalKepkoApi::class)
+@OptIn(ExperimentalKepkoApi::class)
 public object ModalBottomSheetDefaults {
 
-    public val sheetMaxWidth: Dp = Material3BottomSheetDefaults.SheetMaxWidth
+    public val sheetMaxWidth: Dp = 640.dp
 
     public val shape: Shape = RectangleShape
 
@@ -24,7 +26,7 @@ public object ModalBottomSheetDefaults {
         @Composable get() = KepkoTheme.colors.scrim
 
     public val contentWindowInsets: WindowInsets
-        @Composable get() = Material3BottomSheetDefaults.windowInsets
+        @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Top)
 
     @Composable
     public fun colors(

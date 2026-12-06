@@ -14,6 +14,24 @@ public object Strings {
     public val invalidInput: String
         @Composable get() = stringResource(Res.string.invalid_input)
 
+    public val dialog: String
+        @Composable get() = stringResource(Res.string.dialog)
+
+    public val bottomSheet: String
+        @Composable get() = stringResource(Res.string.bottom_sheet)
+
+    public val bottomSheetClose: String
+        @Composable get() = stringResource(Res.string.bottom_sheet_close)
+
+    public val bottomSheetDismiss: String
+        @Composable get() = stringResource(Res.string.bottom_sheet_dismiss)
+
+    public val bottomSheetExpand: String
+        @Composable get() = stringResource(Res.string.bottom_sheet_expand)
+
+    public val bottomSheetCollapse: String
+        @Composable get() = stringResource(Res.string.bottom_sheet_collapse)
+
     public val enabled: String
         @Composable get() = stringResource(Res.string.enabled)
 

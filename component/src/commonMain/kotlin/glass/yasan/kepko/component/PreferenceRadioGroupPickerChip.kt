@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,7 +32,6 @@ import glass.yasan.kepko.resource.Icons
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
-@OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalKepkoApi
 @Composable
 public fun PreferenceRadioGroupPickerChip(
@@ -79,7 +75,6 @@ public fun PreferenceRadioGroupPickerChip(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalKepkoApi
 @Composable
 public fun PreferenceRadioGroupPickerChip(
@@ -116,7 +111,6 @@ public fun PreferenceRadioGroupPickerChip(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalKepkoApi
 @Composable
 private fun PreferenceRadioGroupPickerChipContent(
@@ -362,7 +356,6 @@ internal fun PreferenceRadioGroupPickerChipSolarizedDarkPreview() {
     KepkoTheme(palette = SOLARIZED_DARK) { CompactPreviewContent() }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CompactPreviewContent() {
     val items = listOf(
