@@ -13,7 +13,6 @@ androidx-startup = "1.2.0"
 detekt = "2.0.0-alpha.8"
 java-target = "17"
 jetbrains-compose = "1.13.0"
-jetbrains-compose-material3 = "1.13.0"
 jetbrains-kover = "0.9.11"
 jetbrains-dokka = "2.3.1"
 jetbrains-kotlin = "2.5.0"
@@ -38,7 +37,6 @@ detekt-test-utils = { module = "dev.detekt:detekt-test-utils", version.ref = "de
 jetbrains-compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "jetbrains-compose" }
 jetbrains-compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "jetbrains-compose" }
 jetbrains-compose-material-ripple = { module = "org.jetbrains.compose.material:material-ripple", version.ref = "jetbrains-compose" }
-jetbrains-compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "jetbrains-compose-material3" }
 jetbrains-compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "jetbrains-compose" }
 jetbrains-compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "jetbrains-compose" }
 jetbrains-compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "jetbrains-compose" }
