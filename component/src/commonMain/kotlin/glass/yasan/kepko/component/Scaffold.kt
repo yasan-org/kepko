@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.color.contentColorFor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
 import glass.yasan.kepko.resource.Icons
-import androidx.compose.material3.Scaffold as Material3Scaffold
 
 @Composable
 public fun Scaffold(
@@ -144,7 +143,7 @@ public fun Scaffold(
     val contentFocusRequester = remember { FocusRequester() }
     val maxWidth = LocalScaffoldContentMaxWidth.current
 
-    Material3Scaffold(
+    ScaffoldContainer(
         modifier = modifier,
         topBar = {
             Column(
@@ -186,6 +185,42 @@ public fun Scaffold(
             contentPadding = contentPadding,
             contentFocusRequester = contentFocusRequester,
             content = content,
+        )
+    }
+}
+
+@Composable
+private fun ScaffoldContainer(
+    modifier: Modifier,
+    topBar: @Composable () -> Unit,
+    bottomBar: @Composable () -> Unit,
+    snackbarHost: @Composable () -> Unit,
+    floatingActionButton: @Composable () -> Unit,
+    floatingActionButtonPosition: FabPosition,
+    containerColor: Color,
+    contentColor: Color,
+    contentWindowInsets: WindowInsets,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    val safeInsets = remember(contentWindowInsets) { MutableWindowInsets(contentWindowInsets) }
+
+    Surface(
+        modifier = modifier.onConsumedWindowInsetsChanged { consumedWindowInsets ->
+            safeInsets.insets = contentWindowInsets.exclude(consumedWindowInsets)
+        },
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        ScaffoldLayout(
+            fabPosition = floatingActionButtonPosition,
+            contentWindowInsets = safeInsets,
+            slots = ScaffoldSlots(
+                topBar = topBar,
+                bottomBar = bottomBar,
+                snackbar = snackbarHost,
+                fab = floatingActionButton,
+                content = content,
+            ),
         )
     }
 }

@@ -2,24 +2,28 @@ package glass.yasan.kepko.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import glass.yasan.kepko.foundation.color.ProvideLocalContentColor
+import glass.yasan.kepko.foundation.color.minimumInteractiveComponentSize
+import glass.yasan.kepko.foundation.indication.ripple
 import glass.yasan.kepko.foundation.color.getSemanticColors
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import androidx.compose.material3.TextButton as Material3TextButton
-import androidx.compose.material3.ButtonDefaults as Material3ButtonDefaults
+import glass.yasan.kepko.foundation.typography.LocalTextStyle
 
 @Composable
 public fun TextButton(
@@ -30,30 +34,43 @@ public fun TextButton(
     enabled: Boolean = true,
     shape: Shape = KepkoTheme.shapes.extraLarge,
     border: BorderStroke? = null,
-    elevation: ButtonElevation? = null,
     contentPadding: PaddingValues = TextButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
 ) {
-    ProvideLocalContentColor(
-        color = colors.contentColor,
-    ) {
-        Material3TextButton(
-            onClick = onClick,
-            modifier = modifier,
-            enabled = enabled,
-            shape = shape,
-            border = border,
-            elevation = elevation,
-            contentPadding = contentPadding,
-            interactionSource = interactionSource,
-            content = content,
-            colors = Material3ButtonDefaults.textButtonColors(
-                containerColor = colors.containerColor,
-                contentColor = colors.contentColor,
-                disabledContainerColor = colors.disabledContainerColor,
-                disabledContentColor = colors.disabledContentColor,
+    val containerColor = if (enabled) colors.containerColor else colors.disabledContainerColor
+    val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
+
+    Surface(
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .clip(shape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = ripple(),
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
             ),
-        )
+        shape = shape,
+        color = containerColor,
+        contentColor = contentColor,
+        border = border,
+    ) {
+        val textStyle = LocalTextStyle.current.merge(ButtonPrimitiveDefaults.textStyle)
+
+        CompositionLocalProvider(LocalTextStyle provides textStyle) {
+            Row(
+                modifier = Modifier
+                    .defaultMinSize(
+                        minWidth = ButtonPrimitiveDefaults.MinWidth,
+                        minHeight = ButtonPrimitiveDefaults.MinHeight,
+                    )
+                    .padding(contentPadding),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                content = content,
+            )
+        }
     }
 }
 
