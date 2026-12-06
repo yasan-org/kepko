@@ -55,7 +55,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Assemble
-        run: ./gradlew jvmJar
+        run: ./gradlew jvmJar :detekt-rules:jar
 
       - name: Test
         run: ./gradlew jvmTest :detekt-rules:test
@@ -102,6 +102,7 @@ jobs:
           name: jvm-artifacts
           path: |
             **/build/libs/*-jvm.jar
+            detekt-rules/build/libs/*.jar
           retention-days: 30
 
   windows-package:
