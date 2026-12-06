@@ -33,7 +33,7 @@ kotlin {
 
         @OptIn(ExperimentalKotlinGradlePluginApi::class)
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_11)
+            jvmTarget.set(JvmTarget.fromTarget(libs.versions.jvm.target.library.get()))
         }
 
         androidResources { enable = true }
@@ -42,7 +42,11 @@ kotlin {
             isIncludeAndroidResources = true
         }
     }
-    jvm()
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.fromTarget(libs.versions.jvm.target.library.get()))
+        }
+    }
     iosArm64()
     iosSimulatorArm64()
     macosArm64()

@@ -29,13 +29,17 @@ kotlin {
         minSdk = libs.versions.sample.android.sdk.min.get().toInt()
 
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_11)
+            jvmTarget.set(JvmTarget.fromTarget(libs.versions.jvm.target.library.get()))
         }
 
         androidResources { enable = true }
     }
 
-    jvm()
+    jvm {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.fromTarget(libs.versions.jvm.target.library.get()))
+        }
+    }
 
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
