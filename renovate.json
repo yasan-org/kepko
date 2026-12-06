@@ -54,6 +54,13 @@
       "transformTemplates": [
         "{\"releases\": [$distinct(releases.$match(version, /^agp = \"([^\"]+)\"$/).groups[0]).{\"version\": $}]}"
       ]
+    },
+    "java-lts": {
+      "description": "Reads the Java LTS releases from Adoptium's list of available releases",
+      "defaultRegistryUrlTemplate": "https://api.adoptium.net/v3/info/available_releases",
+      "transformTemplates": [
+        "{\"releases\": available_lts_releases.{\"version\": $string($)}}"
+      ]
     }
   },
   "customManagers": [
@@ -96,6 +103,19 @@
       "packageNameTemplate": "toolkit",
       "datasourceTemplate": "custom.agp-from-catalog",
       "versioningTemplate": "gradle"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the Java version every module compiles its desktop and Android bytecode for, moving only between LTS releases",
+      "managerFilePatterns": [
+        "/(^|/)gradle/libs\\.versions\\.toml$/"
+      ],
+      "matchStrings": [
+        "java-target = \"(?<currentValue>\\d+)\""
+      ],
+      "depNameTemplate": "java-target",
+      "datasourceTemplate": "custom.java-lts",
+      "versioningTemplate": "loose"
     }
   ],
   "packageRules": [
@@ -134,6 +154,15 @@
       ],
       "groupName": "Android SDK",
       "groupSlug": "android-sdk",
+      "automerge": false
+    },
+    {
+      "description": "A Java target bump gets its own pull request and waits for a person: it raises the Java version every app that uses Kepko has to run on; after the shared group so it wins",
+      "matchDepNames": [
+        "java-target"
+      ],
+      "groupName": "Java target",
+      "groupSlug": "java-target",
       "automerge": false
     }
   ]
