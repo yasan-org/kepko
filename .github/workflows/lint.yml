@@ -1,0 +1,94 @@
+name: Lint
+
+# No path filter: the checks take seconds, and a filter is how a change slips through unchecked.
+# The weekly run is for the linters themselves, whose rules apply to code that did not change.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # Renovate updates the versions below, and the checksum with its version.
+  # renovate: datasource=github-release-attachments depName=rhysd/actionlint
+  PINNED_ACTIONLINT_VERSION: v1.7.12
+  PINNED_ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+  # renovate: datasource=pypi depName=zizmor
+  PINNED_ZIZMOR_VERSION: 1.33.1
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Every tracked *.sh file, and every tracked file that starts with a shell shebang, so a new script needs no change here.
+      - name: Check the shell scripts
+        run: |
+          shebang='^#!.*[/ ](sh|bash|dash|ksh)( |$)'
+          files=()
+          while IFS= read -r -d '' file; do
+            [[ -f "$file" ]] || continue
+            first=""
+            IFS= read -r -n 64 first < "$file" || true
+            if [[ "$file" == *.sh || "$first" =~ $shebang ]]; then
+              files+=("$file")
+            fi
+          done < <(git ls-files -z)
+          printf '%s\n' "${files[@]}"
+          shellcheck "${files[@]}"
+
+  # Also runs ShellCheck on the scripts inside the workflows.
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint
+        run: |
+          archive="actionlint_${PINNED_ACTIONLINT_VERSION#v}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/rhysd/actionlint/releases/download/$PINNED_ACTIONLINT_VERSION/$archive"
+          sha256sum --check <<<"$PINNED_ACTIONLINT_SHA256  $archive"
+          tar -xzf "$archive" actionlint
+
+      - name: Check the workflows
+        run: ./actionlint -color
+
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install zizmor
+        run: pipx install "zizmor==$PINNED_ZIZMOR_VERSION"
+
+      # The token lets it look the pinned actions up, to check that each commit is the version its comment names.
+      - name: Check the security of the workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor --color always .
