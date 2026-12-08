@@ -55,11 +55,11 @@
         "{\"releases\": [$distinct(releases.$match(version, /^agp = \"([^\"]+)\"$/).groups[0]).{\"version\": $}]}"
       ]
     },
-    "java-lts": {
-      "description": "Reads the Java LTS releases from Adoptium's list of available releases",
-      "defaultRegistryUrlTemplate": "https://api.adoptium.net/v3/info/available_releases",
+    "java-lts-floor": {
+      "description": "Reads the oldest Java LTS still inside its maintenance window, from the Eclipse Temurin end-of-life dates on endoflife.date, as the only release: the Java target moves only once that floor passes it",
+      "defaultRegistryUrlTemplate": "https://endoflife.date/api/eclipse-temurin.json",
       "transformTemplates": [
-        "{\"releases\": available_lts_releases.{\"version\": $string($)}}"
+        "{\"releases\": [{\"version\": $string($min($[lts = true and (eol = false or ($type(eol) = \"string\" ? eol > $substring($now(), 0, 10) : false))].$number(cycle)))}]}"
       ]
     }
   },
@@ -106,7 +106,7 @@
     },
     {
       "customType": "regex",
-      "description": "Track the Java version every module compiles its desktop and Android bytecode for, moving only between LTS releases",
+      "description": "Track the Java version every module compiles its desktop and Android bytecode for; it is the oldest Java that apps using Kepko can run on, so it moves only once the oldest maintained LTS passes it",
       "managerFilePatterns": [
         "/(^|/)gradle/libs\\.versions\\.toml$/"
       ],
@@ -114,7 +114,7 @@
         "java-target = \"(?<currentValue>\\d+)\""
       ],
       "depNameTemplate": "java-target",
-      "datasourceTemplate": "custom.java-lts",
+      "datasourceTemplate": "custom.java-lts-floor",
       "versioningTemplate": "loose"
     }
   ],
