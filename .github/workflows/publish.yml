@@ -11,7 +11,7 @@ jobs:
     name: Publish
     runs-on: macOS-latest
     permissions:
-      contents: write
+      contents: read
       packages: write
     steps:
       - name: Checkout
