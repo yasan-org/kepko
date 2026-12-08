@@ -41,6 +41,8 @@ jobs:
           client-id: ${{ vars.BOT_CLIENT_ID }}
           private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
           permission-contents: write
+          # The release notes list the pull requests of each commit.
+          permission-pull-requests: read
 
       # Check out the current main, not the commit the run was queued at.
       # This job pushes with the token that the checkout stores, and it uploads no artifact that could carry it.
