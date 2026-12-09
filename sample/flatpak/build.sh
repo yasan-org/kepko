@@ -4,7 +4,7 @@
 #
 # Usage: sample/flatpak/build.sh <version> <output>
 #
-# Run :sample:composeApp:createDistributable first. Needs flatpak and flatpak-builder.
+# Run :sample:composeApp:createReleaseDistributable first. Needs flatpak and flatpak-builder.
 
 set -euo pipefail
 

@@ -4,7 +4,7 @@
 #
 # Usage: sample/pacman/build.sh <version> <output>
 #
-# Run :sample:composeApp:createDistributable first. Needs bsdtar and zstd.
+# Run :sample:composeApp:createReleaseDistributable first. Needs bsdtar and zstd.
 #
 # The package is assembled directly instead of with makepkg, so that it builds on any Linux distribution.
 
@@ -50,12 +50,12 @@ esac
 
 SAMPLE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 COMPOSE_APP_DIR="$SAMPLE_DIR/composeApp"
-DISTRIBUTABLE="$COMPOSE_APP_DIR/build/compose/binaries/main/app/$APP_DIR_NAME"
+DISTRIBUTABLE="$COMPOSE_APP_DIR/build/compose/binaries/main-release/app/$APP_DIR_NAME"
 WORK_DIR="$COMPOSE_APP_DIR/build/pacman"
 PACKAGE_DIR="$WORK_DIR/package"
 
 if [[ ! -d "$DISTRIBUTABLE" ]]; then
-  echo "Missing $DISTRIBUTABLE: run :sample:composeApp:createDistributable first" >&2
+  echo "Missing $DISTRIBUTABLE: run :sample:composeApp:createReleaseDistributable first" >&2
   exit 1
 fi
 
