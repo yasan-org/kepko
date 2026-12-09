@@ -21,8 +21,9 @@ android {
         applicationId = "glass.yasan.kepko.sample"
         minSdk = libs.versions.sample.android.sdk.min.get().toInt()
         targetSdk = libs.versions.sample.android.sdk.target.get().toInt()
+        // scripts/release.sh raises this by one with every release.
         versionCode = 1
-        versionName = "1.0.0"
+        versionName = project.version.toString()
     }
 
     packaging {

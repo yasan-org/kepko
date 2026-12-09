@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
-# Bumps the version, tags it and creates a GitHub release whose notes list
-# the pull requests and commits since the previous release.
+# Bumps the version and the version code of the Android sample, tags it and
+# creates a GitHub release whose notes list the pull requests and commits since
+# the previous release.
 #
 # Usage: scripts/release.sh
 #
@@ -16,6 +17,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 BUILD_FILE="$PROJECT_DIR/build.gradle.kts"
+SAMPLE_BUILD_FILE="$PROJECT_DIR/sample/androidApp/build.gradle.kts"
 
 BUMP="${BUMP:-patch}"
 FORCE="${FORCE:-false}"
@@ -41,6 +43,13 @@ summary() {
 CURRENT="$(sed -nE 's/^ *version = "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' "$BUILD_FILE")"
 if [[ -z "$CURRENT" ]]; then
   echo "❌ Error: no version found in $BUILD_FILE"
+  exit 1
+fi
+
+# Android only updates an installed app to a higher version code, so each release gets the next one.
+SAMPLE_VERSION_CODE="$(sed -nE 's/^ *versionCode = ([0-9]+)$/\1/p' "$SAMPLE_BUILD_FILE")"
+if [[ -z "$SAMPLE_VERSION_CODE" ]]; then
+  echo "❌ Error: no version code found in $SAMPLE_BUILD_FILE"
   exit 1
 fi
 
@@ -156,7 +165,10 @@ fi
 sed -i.bak -E "s/^( *version = \")$CURRENT(\")$/\1$NEXT\2/" "$BUILD_FILE"
 rm "$BUILD_FILE.bak"
 
-git add "$BUILD_FILE"
+sed -i.bak -E "s/^( *versionCode = )$SAMPLE_VERSION_CODE$/\\1$((SAMPLE_VERSION_CODE + 1))/" "$SAMPLE_BUILD_FILE"
+rm "$SAMPLE_BUILD_FILE.bak"
+
+git add "$BUILD_FILE" "$SAMPLE_BUILD_FILE"
 git commit -m "Bump version to $NEXT"
 git tag -a "$NEXT" -m "$NEXT"
 git push --atomic origin HEAD:main "refs/tags/$NEXT"
