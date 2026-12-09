@@ -10,6 +10,8 @@ jobs:
   publish:
     name: Publish
     runs-on: macOS-latest
+    # Holds the Maven Central and GPG secrets, behind an approval.
+    environment: maven-release
     permissions:
       contents: read
       packages: write
@@ -108,7 +110,6 @@ jobs:
           ./gradlew \
             :sample:composeApp:createDistributable \
             :sample:composeApp:packageDeb \
-            :sample:androidApp:assembleRelease \
             :sample:composeApp:wasmJsBrowserDistribution \
             :sample:composeApp:jsBrowserDistribution
 
@@ -136,13 +137,6 @@ jobs:
           sample/pacman/build.sh "${TAG}" "kepko-sample-linux-x86_64-${TAG}.pkg.tar.zst"
           gh release upload "${TAG}" "kepko-sample-linux-x86_64-${TAG}.pkg.tar.zst" --clobber
 
-          for apk in sample/androidApp/build/outputs/apk/release/*.apk; do
-            suffix="$(basename "${apk}" .apk)"
-            suffix="${suffix#androidApp}"
-            cp "${apk}" "kepko-sample-android${suffix}-${TAG}.apk"
-            gh release upload "${TAG}" "kepko-sample-android${suffix}-${TAG}.apk" --clobber
-          done
-
           cd sample/composeApp/build/dist/wasmJs/productionExecutable
           zip -r "${GITHUB_WORKSPACE}/kepko-sample-wasm-${TAG}.zip" .
           cd "${GITHUB_WORKSPACE}"
@@ -152,6 +146,137 @@ jobs:
           zip -r "${GITHUB_WORKSPACE}/kepko-sample-js-${TAG}.zip" .
           cd "${GITHUB_WORKSPACE}"
           gh release upload "${TAG}" "kepko-sample-js-${TAG}.zip" --clobber
+
+  # Builds the Android sample with no secret in reach: Gradle, its plugins and every dependency run here.
+  sample-android:
+    name: Sample App (Android)
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      sha256: ${{ steps.apk.outputs.sha256 }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: 25
+
+      - name: Build Android Target
+        run: ./gradlew :sample:androidApp:assembleRelease
+
+      - name: Collect the Unsigned APK
+        id: apk
+        run: |
+          shopt -s nullglob
+          apks=(sample/androidApp/build/outputs/apk/release/*-unsigned.apk)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "Expected one unsigned APK, found ${#apks[@]}." >&2
+            exit 1
+          fi
+          cp "${apks[0]}" sample-android-unsigned.apk
+          echo "sha256=$(sha256sum sample-android-unsigned.apk | cut -d' ' -f1)" >> "${GITHUB_OUTPUT}"
+
+      - name: Upload the Unsigned APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sample-android-unsigned
+          path: sample-android-unsigned.apk
+          if-no-files-found: error
+          # Longer than the 30 days the sign job can wait for its approval.
+          retention-days: 45
+
+  # Signs the APK the job above built. The key is on the sample-release environment, which waits for an
+  # approval, and this job checks out nothing and runs no Gradle, so only the commands below ever see it.
+  sample-android-sign:
+    name: Sample App (Android, signed)
+    needs: sample-android
+    runs-on: ubuntu-latest
+    environment: sample-release
+    permissions:
+      contents: write
+      # Both for the attestation of the signed APK.
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download the Unsigned APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sample-android-unsigned
+
+      - name: Sign
+        id: sign
+        env:
+          UNSIGNED_SHA256: ${{ needs.sample-android.outputs.sha256 }}
+          SAMPLE_APP_SIGNING_CERT_SHA256: ${{ vars.SAMPLE_APP_SIGNING_CERT_SHA256 }}
+          SAMPLE_APP_SIGNING_KEYSTORE_BASE64: ${{ secrets.SAMPLE_APP_SIGNING_KEYSTORE_BASE64 }}
+          SAMPLE_APP_SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SAMPLE_APP_SIGNING_KEYSTORE_PASSWORD }}
+          SAMPLE_APP_SIGNING_KEY_ALIAS: ${{ secrets.SAMPLE_APP_SIGNING_KEY_ALIAS }}
+          SAMPLE_APP_SIGNING_KEY_PASSWORD: ${{ secrets.SAMPLE_APP_SIGNING_KEY_PASSWORD }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          for name in SAMPLE_APP_SIGNING_KEYSTORE_BASE64 SAMPLE_APP_SIGNING_KEYSTORE_PASSWORD \
+            SAMPLE_APP_SIGNING_KEY_ALIAS SAMPLE_APP_SIGNING_KEY_PASSWORD SAMPLE_APP_SIGNING_CERT_SHA256; do
+            if [ -z "${!name}" ]; then
+              echo "${name} is not set on the sample-release environment." >&2
+              exit 1
+            fi
+          done
+
+          unsigned="sample-android-unsigned.apk"
+          signed="kepko-sample-android-${TAG}.apk"
+          if [ "$(sha256sum "${unsigned}" | cut -d' ' -f1)" != "${UNSIGNED_SHA256}" ]; then
+            echo "The downloaded APK is not the one the build job made." >&2
+            exit 1
+          fi
+
+          version="$(for path in "${ANDROID_HOME}"/build-tools/*/apksigner; do basename "$(dirname "${path}")"; done \
+            | sort -t . -k 1,1n -k 2,2n -k 3,3n | tail -n 1)"
+          tools="${ANDROID_HOME}/build-tools/${version}"
+
+          # Alignment comes before the signature, and Gradle has already aligned: this only checks it.
+          "${tools}/zipalign" -c -P 16 4 "${unsigned}"
+
+          keystore="${RUNNER_TEMP}/sample-signing.jks"
+          trap 'rm -f "${keystore}"' EXIT
+          printf '%s' "${SAMPLE_APP_SIGNING_KEYSTORE_BASE64}" | base64 -d > "${keystore}"
+          "${tools}/apksigner" sign \
+            --ks "${keystore}" \
+            --ks-key-alias "${SAMPLE_APP_SIGNING_KEY_ALIAS}" \
+            --ks-pass env:SAMPLE_APP_SIGNING_KEYSTORE_PASSWORD \
+            --key-pass env:SAMPLE_APP_SIGNING_KEY_PASSWORD \
+            --out "${signed}" "${unsigned}"
+          rm -f "${keystore}"
+
+          # One certificate, and the pinned one: a swapped or replaced keystore must not ship.
+          digest="$("${tools}/apksigner" verify --print-certs "${signed}" \
+            | awk '/certificate SHA-256 digest: / { if (!($NF in seen)) { seen[$NF] = 1; n++; digest = $NF } } END { if (n == 1) print digest }')"
+          pinned="$(printf '%s' "${SAMPLE_APP_SIGNING_CERT_SHA256}" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          echo "Signed by ${digest}"
+          if [ -z "${digest}" ] || [ "${digest}" != "${pinned}" ]; then
+            echo "The APK must carry one certificate, the pinned SAMPLE_APP_SIGNING_CERT_SHA256 ${pinned}." >&2
+            exit 1
+          fi
+          echo "apk=${signed}" >> "${GITHUB_OUTPUT}"
+
+      - name: Attest the Signed APK
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.sign.outputs.apk }}
+
+      - name: Upload to GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          APK: ${{ steps.sign.outputs.apk }}
+        run: gh release upload "${TAG}" "${APK}" --clobber
 
   sample-linux-arm64:
     name: Sample App (Linux arm64)
@@ -263,7 +388,7 @@ jobs:
   # It needs every file of the release, so it waits for all the sample apps.
   refresh-packages:
     name: Refresh Packages
-    needs: [sample-macos, sample-linux, sample-linux-arm64, sample-windows]
+    needs: [sample-macos, sample-linux, sample-android-sign, sample-linux-arm64, sample-windows]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
