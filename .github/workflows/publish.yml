@@ -68,18 +68,18 @@ jobs:
       - name: Build macOS Targets
         run: |
           ./gradlew \
-            :sample:composeApp:packageDmg \
-            :sample:composeApp:packagePkg
+            :sample:composeApp:packageReleaseDmg \
+            :sample:composeApp:packageReleasePkg
 
       - name: Upload to GitHub Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          cp sample/composeApp/build/compose/binaries/main/dmg/*.dmg "kepko-sample-macos-${TAG}.dmg"
+          cp sample/composeApp/build/compose/binaries/main-release/dmg/*.dmg "kepko-sample-macos-${TAG}.dmg"
           gh release upload "${TAG}" "kepko-sample-macos-${TAG}.dmg" --clobber
 
-          cp sample/composeApp/build/compose/binaries/main/pkg/*.pkg "kepko-sample-macos-${TAG}.pkg"
+          cp sample/composeApp/build/compose/binaries/main-release/pkg/*.pkg "kepko-sample-macos-${TAG}.pkg"
           gh release upload "${TAG}" "kepko-sample-macos-${TAG}.pkg" --clobber
 
   sample-linux:
@@ -108,8 +108,8 @@ jobs:
       - name: Build Linux Targets
         run: |
           ./gradlew \
-            :sample:composeApp:createDistributable \
-            :sample:composeApp:packageDeb \
+            :sample:composeApp:createReleaseDistributable \
+            :sample:composeApp:packageReleaseDeb \
             :sample:composeApp:wasmJsBrowserDistribution \
             :sample:composeApp:jsBrowserDistribution
 
@@ -125,7 +125,7 @@ jobs:
           gh release upload "${TAG}" "kepko-sample-linux-x86_64-${TAG}.rpm" --clobber
 
           tar -czf "kepko-sample-linux-x86_64-${TAG}.tar.gz" \
-            -C sample/composeApp/build/compose/binaries/main/app Kepko
+            -C sample/composeApp/build/compose/binaries/main-release/app Kepko
           gh release upload "${TAG}" "kepko-sample-linux-x86_64-${TAG}.tar.gz" --clobber
 
           sample/flatpak/build.sh "${TAG}" "kepko-sample-linux-x86_64-${TAG}.flatpak"
@@ -310,8 +310,8 @@ jobs:
       - name: Build Linux Targets
         run: |
           ./gradlew \
-            :sample:composeApp:createDistributable \
-            :sample:composeApp:packageDeb
+            :sample:composeApp:createReleaseDistributable \
+            :sample:composeApp:packageReleaseDeb
 
       - name: Upload to GitHub Release
         env:
@@ -325,7 +325,7 @@ jobs:
           gh release upload "${TAG}" "kepko-sample-linux-arm64-${TAG}.rpm" --clobber
 
           tar -czf "kepko-sample-linux-arm64-${TAG}.tar.gz" \
-            -C sample/composeApp/build/compose/binaries/main/app Kepko
+            -C sample/composeApp/build/compose/binaries/main-release/app Kepko
           gh release upload "${TAG}" "kepko-sample-linux-arm64-${TAG}.tar.gz" --clobber
 
           sample/flatpak/build.sh "${TAG}" "kepko-sample-linux-arm64-${TAG}.flatpak"
@@ -359,9 +359,9 @@ jobs:
         shell: bash
         run: |
           ./gradlew \
-            :sample:composeApp:createDistributable \
-            :sample:composeApp:packageMsi \
-            :sample:composeApp:packageExe
+            :sample:composeApp:createReleaseDistributable \
+            :sample:composeApp:packageReleaseMsi \
+            :sample:composeApp:packageReleaseExe
 
       - name: Print jpackage Logs
         if: failure()
@@ -380,14 +380,14 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         shell: bash
         run: |
-          cp sample/composeApp/build/compose/binaries/main/msi/*.msi "kepko-sample-windows-${TAG}.msi"
+          cp sample/composeApp/build/compose/binaries/main-release/msi/*.msi "kepko-sample-windows-${TAG}.msi"
           gh release upload "${TAG}" "kepko-sample-windows-${TAG}.msi" --clobber
 
-          cp sample/composeApp/build/compose/binaries/main/exe/*.exe "kepko-sample-windows-${TAG}.exe"
+          cp sample/composeApp/build/compose/binaries/main-release/exe/*.exe "kepko-sample-windows-${TAG}.exe"
           gh release upload "${TAG}" "kepko-sample-windows-${TAG}.exe" --clobber
 
           # A portable copy of the app, with "Kepko" as the only top-level folder.
-          7z a -tzip "kepko-sample-windows-${TAG}.zip" ./sample/composeApp/build/compose/binaries/main/app/Kepko
+          7z a -tzip "kepko-sample-windows-${TAG}.zip" ./sample/composeApp/build/compose/binaries/main-release/app/Kepko
           gh release upload "${TAG}" "kepko-sample-windows-${TAG}.zip" --clobber
 
   # Starts the Publish workflow of yasan-org/packages, which serves the sample app through package managers.

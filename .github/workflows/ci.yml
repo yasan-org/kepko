@@ -132,7 +132,7 @@ jobs:
 
       - name: Package Sample App
         shell: bash
-        run: ./gradlew :sample:composeApp:packageMsi :sample:composeApp:packageExe
+        run: ./gradlew :sample:composeApp:packageReleaseMsi :sample:composeApp:packageReleaseExe
 
       - name: Print jpackage Logs
         if: failure()
@@ -226,6 +226,9 @@ jobs:
 
       - name: Assemble Debug
         run: ./gradlew assembleDebug
+
+      - name: Assemble Release Sample
+        run: ./gradlew :sample:androidApp:assembleRelease
 
       - name: Test
         run: ./gradlew testDebugUnitTest
