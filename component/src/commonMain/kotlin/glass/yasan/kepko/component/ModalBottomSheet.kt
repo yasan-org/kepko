@@ -11,7 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +32,7 @@ import androidx.compose.material3.ModalBottomSheet as Material3ModalBottomSheet
 public fun ModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberDefaultModalBottomSheetState(),
+    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     sheetMaxWidth: Dp = ModalBottomSheetDefaults.sheetMaxWidth,
     sheetGesturesEnabled: Boolean = true,
     colors: ModalBottomSheetColors = ModalBottomSheetDefaults.colors(),
@@ -70,12 +71,6 @@ public fun ModalBottomSheet(
         content()
     }
 }
-
-// The replacement, rememberBottomSheetState, gives a sheet shorter than half the screen a partially expanded anchor.
-@Suppress("DEPRECATION")
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun rememberDefaultModalBottomSheetState(): SheetState = rememberModalBottomSheetState()
 
 @Composable
 internal fun ModalBottomSheetTitleContent(
