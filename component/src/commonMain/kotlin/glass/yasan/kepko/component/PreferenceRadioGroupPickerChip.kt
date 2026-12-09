@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +46,7 @@ public fun PreferenceRadioGroupPickerChip(
     onSelectId: (String) -> Unit,
     leadingIcon: Painter,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberDefaultModalBottomSheetState(),
+    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     description: String? = null,
     enabled: Boolean = true,
     closeOnSelection: Boolean = true,
@@ -87,7 +89,7 @@ public fun PreferenceRadioGroupPickerChip(
     items: List<PreferenceRadioGroupItem>,
     onSelectId: (String) -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberDefaultModalBottomSheetState(),
+    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     description: String? = null,
     enabled: Boolean = true,
     closeOnSelection: Boolean = true,
@@ -124,7 +126,7 @@ private fun PreferenceRadioGroupPickerChipContent(
     items: List<PreferenceRadioGroupItem>,
     onSelectId: (String) -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberDefaultModalBottomSheetState(),
+    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
     description: String? = null,
     enabled: Boolean = true,
     closeOnSelection: Boolean = true,
