@@ -230,7 +230,6 @@ jobs:
           done
 
           unsigned="sample-android-unsigned.apk"
-          signed="kepko-sample-android-${TAG}.apk"
           if [ "$(sha256sum "${unsigned}" | cut -d' ' -f1)" != "${UNSIGNED_SHA256}" ]; then
             echo "The downloaded APK is not the one the build job made." >&2
             exit 1
@@ -239,6 +238,13 @@ jobs:
           version="$(for path in "${ANDROID_HOME}"/build-tools/*/apksigner; do basename "$(dirname "${path}")"; done \
             | sort -t . -k 1,1n -k 2,2n -k 3,3n | tail -n 1)"
           tools="${ANDROID_HOME}/build-tools/${version}"
+
+          version_code="$("${tools}/aapt2" dump badging "${unsigned}" | sed -nE "s/^package:.* versionCode='([0-9]+)'.*/\\1/p")"
+          if [ -z "${version_code}" ]; then
+            echo "Could not read the version code of the APK." >&2
+            exit 1
+          fi
+          signed="kepko-sample-android-${TAG}-${version_code}.apk"
 
           # Alignment comes before the signature, and Gradle has already aligned: this only checks it.
           "${tools}/zipalign" -c -P 16 4 "${unsigned}"
