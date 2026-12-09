@@ -21,8 +21,9 @@ android {
         applicationId = "glass.yasan.kepko.sample"
         minSdk = libs.versions.sample.android.sdk.min.get().toInt()
         targetSdk = libs.versions.sample.android.sdk.target.get().toInt()
+        // Raised by scripts/release.sh.
         versionCode = 1
-        versionName = "1.0.0"
+        versionName = project.version.toString()
     }
 
     packaging {
@@ -33,7 +34,9 @@ android {
 
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
 

@@ -4,7 +4,7 @@
 #
 # Usage: sample/rpm/build.sh <version> <output>
 #
-# Run :sample:composeApp:createDistributable first. Needs rpmbuild.
+# Run :sample:composeApp:createReleaseDistributable first. Needs rpmbuild.
 #
 # The package Gradle can build only installs the app under /opt, with no command and no menu entry to start it,
 # so this one is built from the distributable instead.
@@ -30,11 +30,11 @@ LICENSE="Apache-2.0"
 
 SAMPLE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 COMPOSE_APP_DIR="$SAMPLE_DIR/composeApp"
-DISTRIBUTABLE="$COMPOSE_APP_DIR/build/compose/binaries/main/app/$APP_DIR_NAME"
+DISTRIBUTABLE="$COMPOSE_APP_DIR/build/compose/binaries/main-release/app/$APP_DIR_NAME"
 WORK_DIR="$COMPOSE_APP_DIR/build/rpm"
 
 if [[ ! -d "$DISTRIBUTABLE" ]]; then
-  echo "Missing $DISTRIBUTABLE: run :sample:composeApp:createDistributable first" >&2
+  echo "Missing $DISTRIBUTABLE: run :sample:composeApp:createReleaseDistributable first" >&2
   exit 1
 fi
 

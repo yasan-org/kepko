@@ -4,7 +4,7 @@
 #
 # Usage: sample/deb/build.sh <output>
 #
-# Run :sample:composeApp:packageDeb first. Needs dpkg-deb.
+# Run :sample:composeApp:packageReleaseDeb first. Needs dpkg-deb.
 #
 # The package Gradle builds only installs the app under /opt, with no command and no menu entry to start it.
 # This adds both, and keeps everything else from that package, including its dependencies.
@@ -28,9 +28,9 @@ COMPOSE_APP_DIR="$SAMPLE_DIR/composeApp"
 WORK_DIR="$COMPOSE_APP_DIR/build/deb"
 PACKAGE_DIR="$WORK_DIR/package"
 
-packages=("$COMPOSE_APP_DIR"/build/compose/binaries/main/deb/*.deb)
+packages=("$COMPOSE_APP_DIR"/build/compose/binaries/main-release/deb/*.deb)
 if [[ ${#packages[@]} -ne 1 || ! -f "${packages[0]}" ]]; then
-  echo "Expected one package in $COMPOSE_APP_DIR/build/compose/binaries/main/deb: run :sample:composeApp:packageDeb first" >&2
+  echo "Expected one package in $COMPOSE_APP_DIR/build/compose/binaries/main-release/deb: run :sample:composeApp:packageReleaseDeb first" >&2
   exit 1
 fi
 

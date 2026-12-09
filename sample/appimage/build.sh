@@ -4,7 +4,7 @@
 #
 # Usage: sample/appimage/build.sh <version> <output>
 #
-# Run :sample:composeApp:createDistributable first. Needs curl.
+# Run :sample:composeApp:createReleaseDistributable first. Needs curl.
 
 set -euo pipefail
 
@@ -38,12 +38,12 @@ esac
 
 SAMPLE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 COMPOSE_APP_DIR="$SAMPLE_DIR/composeApp"
-DISTRIBUTABLE="$COMPOSE_APP_DIR/build/compose/binaries/main/app/$APP_DIR_NAME"
+DISTRIBUTABLE="$COMPOSE_APP_DIR/build/compose/binaries/main-release/app/$APP_DIR_NAME"
 WORK_DIR="$COMPOSE_APP_DIR/build/appimage"
 APP_DIR="$WORK_DIR/AppDir"
 
 if [[ ! -d "$DISTRIBUTABLE" ]]; then
-  echo "Missing $DISTRIBUTABLE: run :sample:composeApp:createDistributable first" >&2
+  echo "Missing $DISTRIBUTABLE: run :sample:composeApp:createReleaseDistributable first" >&2
   exit 1
 fi
 

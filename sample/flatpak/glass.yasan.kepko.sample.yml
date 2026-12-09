@@ -20,9 +20,9 @@ modules:
       - install -Dm644 ${FLATPAK_ID}.metainfo.xml ${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml
       - install -Dm644 icon.png ${FLATPAK_DEST}/share/icons/hicolor/512x512/apps/${FLATPAK_ID}.png
     sources:
-      # The distributable from :sample:composeApp:createDistributable
+      # The distributable from :sample:composeApp:createReleaseDistributable
       - type: dir
-        path: ../composeApp/build/compose/binaries/main/app
+        path: ../composeApp/build/compose/binaries/main-release/app
       - type: script
         dest-filename: kepko-sample
         commands:
