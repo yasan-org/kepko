@@ -137,8 +137,8 @@ tasks.named("jvmTest") {
     }
 }
 
-// ProGuard has written class files that the JVM refuses to load, which only shows as a crash on the screen that
-// first needs the class. Loading every optimized class here fails the release build instead.
+// ProGuard has written classes that the JVM refuses to load or to verify, which only shows as a crash on the screen
+// that first needs the class. Loading every optimized class here fails the release build instead.
 tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
     doLast {
         val jars = outputs.files.asFileTree.matching { include("**/*.jar") }.files
@@ -150,19 +150,22 @@ tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
                         .map { it.name }
                         .filter { it.endsWith(".class") && !it.startsWith("META-INF/") && !it.endsWith("module-info.class") }
                         .forEach { entry ->
+                            val name = entry.removeSuffix(".class").replace('/', '.')
                             try {
-                                Class.forName(entry.removeSuffix(".class").replace('/', '.'), false, loader)
-                            } catch (error: ClassFormatError) {
-                                malformed += "${jar.name}: ${error.message}"
-                            } catch (_: LinkageError) {
-                                // A class that needs an optional dependency the app does not ship.
+                                // Listing the methods makes the JVM verify the bytecode too.
+                                Class.forName(name, false, loader).declaredMethods
+                            } catch (error: LinkageError) {
+                                // Any other error is a class that needs an optional dependency the app does not ship.
+                                if (error is ClassFormatError || error is VerifyError) {
+                                    malformed += "$name in ${jar.name}: ${error.message?.lineSequence()?.first()}"
+                                }
                             }
                         }
                 }
             }
         }
         if (malformed.isNotEmpty()) {
-            throw GradleException("ProGuard wrote classes that the JVM cannot load:\n" + malformed.joinToString("\n"))
+            throw GradleException("ProGuard wrote classes that the JVM rejects:\n" + malformed.joinToString("\n"))
         }
     }
 }
