@@ -1,3 +1,5 @@
+import java.net.URLClassLoader
+import java.util.zip.ZipFile
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
@@ -132,6 +134,36 @@ tasks.named("jvmTest") {
     mustRunAfter("cleanSnapshots")
     if (isCleanRecord) {
         outputs.upToDateWhen { false }
+    }
+}
+
+// ProGuard has written class files that the JVM refuses to load, which only shows as a crash on the screen that
+// first needs the class. Loading every optimized class here fails the release build instead.
+tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
+    doLast {
+        val jars = outputs.files.asFileTree.matching { include("**/*.jar") }.files
+        val malformed = mutableListOf<String>()
+        URLClassLoader(jars.map { it.toURI().toURL() }.toTypedArray(), ClassLoader.getPlatformClassLoader()).use { loader ->
+            jars.forEach { jar ->
+                ZipFile(jar).use { zip ->
+                    zip.entries().asSequence()
+                        .map { it.name }
+                        .filter { it.endsWith(".class") && !it.startsWith("META-INF/") && !it.endsWith("module-info.class") }
+                        .forEach { entry ->
+                            try {
+                                Class.forName(entry.removeSuffix(".class").replace('/', '.'), false, loader)
+                            } catch (error: ClassFormatError) {
+                                malformed += "${jar.name}: ${error.message}"
+                            } catch (_: LinkageError) {
+                                // A class that needs an optional dependency the app does not ship.
+                            }
+                        }
+                }
+            }
+        }
+        if (malformed.isNotEmpty()) {
+            throw GradleException("ProGuard wrote classes that the JVM cannot load:\n" + malformed.joinToString("\n"))
+        }
     }
 }
 

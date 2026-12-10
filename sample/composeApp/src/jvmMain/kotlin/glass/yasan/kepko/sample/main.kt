@@ -10,7 +10,12 @@ import glass.yasan.kepko.composeapp.generated.resources.app_name
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-fun main() {
+fun main(args: Array<String>) {
+    if (SMOKE_TEST_ARGUMENT in args) {
+        runSmokeTest()
+        return
+    }
+
     application {
         val icon by rememberUpdatedState(painterResource(Res.drawable.app_icon))
 

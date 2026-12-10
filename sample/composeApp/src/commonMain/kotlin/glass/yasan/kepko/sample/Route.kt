@@ -35,9 +35,15 @@ internal sealed interface Route {
     companion object {
         private const val PROFILE_THEME_PREFIX = "profile-theme/"
 
+        /**
+         * Every route that needs no argument.
+         */
+        val topLevel: List<Route>
+            get() = listOf(Home, Theme, Profiles, Icons, Serialization, TitleBar)
+
         fun fromPath(path: String): Route? = when {
             path.startsWith(PROFILE_THEME_PREFIX) -> ProfileTheme(path.removePrefix(PROFILE_THEME_PREFIX))
-            else -> listOf(Home, Theme, Profiles, Icons, Serialization, TitleBar).firstOrNull { it.path == path }
+            else -> topLevel.firstOrNull { it.path == path }
         }
     }
 }
