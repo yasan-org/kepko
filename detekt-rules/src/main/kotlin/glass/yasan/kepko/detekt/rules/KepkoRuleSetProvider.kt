@@ -13,6 +13,7 @@ public class KepkoRuleSetProvider : RuleSetProvider {
         id = ruleSetId,
         rules = mapOf(
             RuleName(UseKepkoRule.RULE_NAME) to ::UseKepkoRule,
+            RuleName(UnusedScaffoldPadding.RULE_NAME) to ::UnusedScaffoldPadding,
         ),
     )
 
