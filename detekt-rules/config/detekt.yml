@@ -61,3 +61,6 @@ style:
 kepko:
   UseKepko:
     excludes: ['**/glass/yasan/kepko/component/**']
+  UnusedScaffoldPadding:
+    active: true
+    severity: error

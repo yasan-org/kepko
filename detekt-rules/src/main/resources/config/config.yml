@@ -1,3 +1,6 @@
 kepko:
   UseKepko:
     active: true
+  UnusedScaffoldPadding:
+    active: true
+    severity: error
