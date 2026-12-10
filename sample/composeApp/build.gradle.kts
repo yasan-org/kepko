@@ -143,19 +143,21 @@ tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
     doLast {
         val jars = outputs.files.asFileTree.matching { include("**/*.jar") }.files
         val malformed = mutableListOf<String>()
-        URLClassLoader(jars.map { it.toURI().toURL() }.toTypedArray(), ClassLoader.getPlatformClassLoader()).use { loader ->
+        val urls = jars.map { it.toURI().toURL() }.toTypedArray()
+        URLClassLoader(urls, ClassLoader.getPlatformClassLoader()).use { loader ->
             jars.forEach { jar ->
                 ZipFile(jar).use { zip ->
                     zip.entries().asSequence()
                         .map { it.name }
-                        .filter { it.endsWith(".class") && !it.startsWith("META-INF/") && !it.endsWith("module-info.class") }
+                        .filter { it.endsWith(".class") && !it.startsWith("META-INF/") }
+                        .filterNot { it.endsWith("module-info.class") }
                         .forEach { entry ->
                             val name = entry.removeSuffix(".class").replace('/', '.')
                             try {
                                 // Listing the methods makes the JVM verify the bytecode too.
                                 Class.forName(name, false, loader).declaredMethods
                             } catch (error: LinkageError) {
-                                // Any other error is a class that needs an optional dependency the app does not ship.
+                                // Any other error is a class that needs a dependency the app does not ship.
                                 if (error is ClassFormatError || error is VerifyError) {
                                     malformed += "$name in ${jar.name}: ${error.message?.lineSequence()?.first()}"
                                 }
