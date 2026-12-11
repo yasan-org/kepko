@@ -14,10 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,8 +28,9 @@ import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.border.focusBorder
 import glass.yasan.kepko.foundation.color.ProvideLocalContentColor
 import glass.yasan.kepko.foundation.color.getSemanticColors
+import glass.yasan.kepko.foundation.color.minimumInteractiveComponentSize
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import androidx.compose.material3.ButtonDefaults as Material3ButtonDefaults
+import glass.yasan.kepko.foundation.typography.LocalTextStyle
 
 @Composable
 public fun ButtonPrimitive(
@@ -96,12 +93,12 @@ public fun ButtonPrimitive(
             contentColor = resolvedContentColor,
             border = resolvedBorder,
         ) {
-            CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.labelLarge) {
+            CompositionLocalProvider(LocalTextStyle provides ButtonPrimitiveDefaults.textStyle) {
                 Row(
                     modifier = Modifier
                         .defaultMinSize(
-                            minWidth = Material3ButtonDefaults.MinWidth,
-                            minHeight = Material3ButtonDefaults.MinHeight,
+                            minWidth = ButtonPrimitiveDefaults.MinWidth,
+                            minHeight = ButtonPrimitiveDefaults.MinHeight,
                         )
                         .padding(contentPadding),
                     horizontalArrangement = Arrangement.Center,

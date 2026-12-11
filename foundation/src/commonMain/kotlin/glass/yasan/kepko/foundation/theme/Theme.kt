@@ -3,16 +3,18 @@
 package glass.yasan.kepko.foundation.theme
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import glass.yasan.kepko.foundation.color.Colors
 import glass.yasan.kepko.foundation.color.LocalColors
+import glass.yasan.kepko.foundation.color.LocalContentColor
 import glass.yasan.kepko.foundation.dimension.Dimensions
 import glass.yasan.kepko.foundation.dimension.LocalDimensions
+import glass.yasan.kepko.foundation.indication.Ripple
 import glass.yasan.kepko.foundation.shape.LocalShapes
 import glass.yasan.kepko.foundation.shape.Shapes
 import glass.yasan.kepko.foundation.typography.rubikTypography
@@ -67,6 +69,7 @@ public fun KepkoTheme(
             LocalDimensions provides dimensions,
             LocalShapes provides shapes,
             LocalContentColor provides colors.content,
+            LocalIndication provides Ripple,
             content = content,
         )
     }
