@@ -76,6 +76,7 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ env.CODECOV_TOKEN }}
+          slug: ${{ github.repository }}
           files: build/reports/kover/report.xml
           fail_ci_if_error: true
 
@@ -92,6 +93,7 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ env.CODECOV_TOKEN }}
+          slug: ${{ github.repository }}
           report_type: test_results
           files: "**/build/test-results/jvmTest/TEST-*.xml,**/build/test-results/test/TEST-*.xml"
 
