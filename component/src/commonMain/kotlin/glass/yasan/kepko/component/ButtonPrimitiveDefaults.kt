@@ -8,14 +8,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import glass.yasan.kepko.foundation.border.borderStrokeFor
 import glass.yasan.kepko.foundation.color.contentColorFor
 import glass.yasan.kepko.foundation.color.getLayerColors
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import androidx.compose.material3.ButtonDefaults as Material3ButtonDefaults
+import glass.yasan.kepko.resource.Fonts
 
 public object ButtonPrimitiveDefaults {
-    public val ContentPadding: PaddingValues = Material3ButtonDefaults.ContentPadding
+    public val ContentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 8.dp)
+
+    public val MinWidth: Dp = 58.dp
+
+    public val MinHeight: Dp = 40.dp
 
     @Composable
     public fun contentPadding(
@@ -50,6 +60,20 @@ public object ButtonPrimitiveDefaults {
 
     @Composable
     public fun border(containerColor: Color): BorderStroke? = borderStrokeFor(containerColor)
+
+    public val textStyle: TextStyle
+        @Composable
+        get() = TextStyle(
+            fontFamily = Fonts.rubikFontFamily(),
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            letterSpacing = 0.1.sp,
+            lineHeightStyle = LineHeightStyle(
+                alignment = LineHeightStyle.Alignment.Center,
+                trim = LineHeightStyle.Trim.None,
+            ),
+        )
 
     public val indication: Indication
         @Composable
