@@ -1,5 +1,7 @@
 package glass.yasan.kepko.component
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -14,19 +16,38 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.NavigationEventTransitionState
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.system.DialogNavigationBarContrastEffect
+import glass.yasan.kepko.foundation.system.withoutDismissOnBackPress
 import glass.yasan.kepko.foundation.theme.KepkoTheme
+import kotlinx.coroutines.launch
 import androidx.compose.material3.ModalBottomSheet as Material3ModalBottomSheet
 
+/**
+ * A modal bottom sheet in Kepko's style.
+ *
+ * When [properties] let a back press dismiss it, a back gesture pulls the sheet down from its top as the gesture goes,
+ * instead of Material3 scaling it in from every side, and then hides it, or settles it partially expanded first when
+ * it was expanded and can be. A cancelled gesture puts it back where it was.
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalKepkoApi::class)
 @Composable
 public fun ModalBottomSheet(
@@ -46,6 +67,8 @@ public fun ModalBottomSheet(
     title: ModalBottomSheetTitle? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val handlesBack = properties.shouldDismissOnBackPress
+    val backOffset = remember { Animatable(0f) }
     Material3ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
@@ -58,9 +81,15 @@ public fun ModalBottomSheet(
         scrimColor = scrimColor,
         dragHandle = dragHandle,
         contentWindowInsets = contentWindowInsets,
-        properties = properties,
-        modifier = modifier,
+        properties = if (handlesBack) properties.withoutDismissOnBackPress() else properties,
+        modifier = modifier.graphicsLayer { translationY = backOffset.value },
     ) {
+        ModalBottomSheetBackHandler(
+            enabled = handlesBack,
+            sheetState = sheetState,
+            backOffset = backOffset,
+            onDismissRequest = onDismissRequest,
+        )
         DialogNavigationBarContrastEffect()
         header()
         if (title != null) {
@@ -70,6 +99,51 @@ public fun ModalBottomSheet(
         }
         content()
     }
+}
+
+/**
+ * Handles the back gesture in place of Material3, moving the sheet by [backOffset] while the gesture is in progress.
+ *
+ * Composed inside the sheet, so that on Android it handles the back gestures of the sheet's own window.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ModalBottomSheetBackHandler(
+    enabled: Boolean,
+    sheetState: SheetState,
+    backOffset: Animatable<Float, AnimationVector1D>,
+    onDismissRequest: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val maxOffsetPx = with(LocalDensity.current) { ModalBottomSheetDefaults.predictiveBackMaxOffset.toPx() }
+    val backState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
+
+    LaunchedEffect(backState, maxOffsetPx) {
+        snapshotFlow { backState.transitionState }.collect { transitionState ->
+            if (transitionState is NavigationEventTransitionState.InProgress) {
+                backOffset.snapTo(transitionState.latestEvent.progress * maxOffsetPx)
+            }
+        }
+    }
+
+    NavigationBackHandler(
+        state = backState,
+        isBackEnabled = enabled && sheetState.isVisible,
+        onBackCancelled = { scope.launch { backOffset.animateTo(0f) } },
+        onBackCompleted = {
+            if (sheetState.currentValue == SheetValue.Expanded && sheetState.hasPartiallyExpandedState) {
+                scope.launch { backOffset.animateTo(0f) }
+                scope.launch { sheetState.partialExpand() }
+            } else {
+                scope.launch { sheetState.hide() }.invokeOnCompletion {
+                    if (!sheetState.isVisible) {
+                        onDismissRequest()
+                        scope.launch { backOffset.snapTo(0f) }
+                    }
+                }
+            }
+        },
+    )
 }
 
 @Composable
