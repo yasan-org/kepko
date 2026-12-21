@@ -1,10 +1,10 @@
 package glass.yasan.kepko.component
 
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Text as Material3Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
+import glass.yasan.kepko.foundation.color.LocalContentColor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
+import glass.yasan.kepko.foundation.typography.LocalTextStyle
 import glass.yasan.kepko.resource.Strings
 
 @Composable
@@ -35,19 +37,24 @@ public fun Text(
     minLines: Int = 1,
     lineHeight: TextUnit = TextUnit.Unspecified,
 ) {
-    Material3Text(
+    val style = LocalTextStyle.current
+    val contentColor = LocalContentColor.current
+
+    BasicText(
         text = text,
         modifier = modifier,
-        color = color,
-        fontSize = fontSize,
-        fontStyle = fontStyle,
-        fontWeight = fontWeight,
-        textAlign = textAlign,
+        style = style.merge(
+            color = color.takeOrElse { style.color.takeOrElse { contentColor } },
+            fontSize = fontSize,
+            fontStyle = fontStyle,
+            fontWeight = fontWeight,
+            textAlign = textAlign ?: TextAlign.Unspecified,
+            lineHeight = lineHeight,
+        ),
         overflow = overflow,
         softWrap = softWrap,
         maxLines = maxLines,
         minLines = minLines,
-        lineHeight = lineHeight,
     )
 }
 
@@ -63,12 +70,15 @@ public fun Text(
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
 ) {
-    Material3Text(
+    val contentColor = LocalContentColor.current
+
+    BasicText(
         text = text,
         modifier = modifier,
-        color = color,
-        style = style,
-        textAlign = textAlign,
+        style = style.merge(
+            color = color.takeOrElse { style.color.takeOrElse { contentColor } },
+            textAlign = textAlign ?: TextAlign.Unspecified,
+        ),
         overflow = overflow,
         softWrap = softWrap,
         maxLines = maxLines,
