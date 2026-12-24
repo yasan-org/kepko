@@ -28,7 +28,7 @@ jobs:
     if: >-
       (github.event_name == 'pull_request' && startsWith(github.head_ref, 'renovate/')
       && github.event.pull_request.head.repo.full_name == github.repository)
-      || (github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch)
+      || (github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -67,7 +67,7 @@ jobs:
         id: diff
         if: steps.guard.outputs.skip != 'true'
         run: |
-          git diff -- kotlin-js-store > "$RUNNER_TEMP/yarn-lock.patch"
+          git diff -- kotlin-js-store/yarn.lock kotlin-js-store/wasm/yarn.lock > "$RUNNER_TEMP/yarn-lock.patch"
           if [ -s "$RUNNER_TEMP/yarn-lock.patch" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Upload the lockfiles
@@ -107,7 +107,6 @@ jobs:
           client-id: ${{ vars.BOT_CLIENT_ID }}
           private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
           permission-contents: write
-          permission-pull-requests: write
 
       - name: Deliver the lockfiles
         env:
@@ -115,18 +114,12 @@ jobs:
           SLUG: ${{ steps.app.outputs.app-slug }}
         run: |
           git apply "$RUNNER_TEMP/yarn-lock.patch"
+          test -s kotlin-js-store/yarn.lock
+          test -s kotlin-js-store/wasm/yarn.lock
           id="$(gh api "/users/${SLUG}%5Bbot%5D" --jq .id)"
           git config user.name "${SLUG}[bot]"
           git config user.email "${id}+${SLUG}[bot]@users.noreply.github.com"
-          git add kotlin-js-store
+          git add -- kotlin-js-store/yarn.lock kotlin-js-store/wasm/yarn.lock
           git -c core.hooksPath=/dev/null commit -m "$TITLE"
           remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if [ -n "$ONTO_BRANCH" ]; then
-            git -c core.hooksPath=/dev/null push "$remote" "HEAD:refs/heads/${ONTO_BRANCH}"
-            exit 0
-          fi
-          git -c core.hooksPath=/dev/null push --force "$remote" HEAD:refs/heads/bot/yarn-lock-refresh
-          if [ -z "$(gh pr list --head bot/yarn-lock-refresh --state open --json number --jq '.[0].number // empty')" ]; then
-            gh pr create --base "$BASE_BRANCH" --head bot/yarn-lock-refresh --title "$TITLE" \
-              --body "Weekly regeneration of the kotlin-js-store lockfiles, picking up patched transitive versions of the Kotlin/JS build tooling."
-          fi
+          git -c core.hooksPath=/dev/null push "$remote" "HEAD:refs/heads/${ONTO_BRANCH:-$BASE_BRANCH}"
