@@ -30,6 +30,106 @@ public object Icons {
         @Composable
         get() = painterResource(Res.drawable.ic_autorenew)
 
+    public val brandBing: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_bing)
+
+    public val brandBluesky: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_bluesky)
+
+    public val brandBrave: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_brave)
+
+    public val brandChatgpt: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_chatgpt)
+
+    public val brandClaude: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_claude)
+
+    public val brandDiscord: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_discord)
+
+    public val brandDuck: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_duck)
+
+    public val brandEcosia: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_ecosia)
+
+    public val brandGithub: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_github)
+
+    public val brandGoogle: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_google)
+
+    public val brandGoogleMaps: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_google_maps)
+
+    public val brandGumroad: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_gumroad)
+
+    public val brandKagi: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_kagi)
+
+    public val brandMastodon: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_mastodon)
+
+    public val brandMistral: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_mistral)
+
+    public val brandPerplexity: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_perplexity)
+
+    public val brandPlayStore: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_play_store)
+
+    public val brandReddit: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_reddit)
+
+    public val brandSpotify: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_spotify)
+
+    public val brandTelegram: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_telegram)
+
+    public val brandTwitter: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_twitter)
+
+    public val brandWikipedia: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_wikipedia)
+
+    public val brandYahoo: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_yahoo)
+
+    public val brandYandex: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_yandex)
+
+    public val brandYoutube: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_youtube)
+
     public val bugReport: Painter
         @Composable
         get() = painterResource(Res.drawable.ic_bug_report)

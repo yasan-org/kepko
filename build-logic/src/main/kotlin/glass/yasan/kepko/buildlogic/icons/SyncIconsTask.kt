@@ -29,7 +29,8 @@ import java.util.concurrent.Executors
  *
  * In sync mode it downloads every Material Symbol, writes them as `ic_<name>.xml` vector
  * drawables, deletes `ic_*.xml` drawables that are no longer listed and regenerates the
- * `Icons` object and the `NamedIcon` enum.
+ * `Icons` object and the `NamedIcon` enum. Custom icons are checked in as `ic_<name>.xml`
+ * drawables and are only validated for presence and included in the generated sources.
  *
  * With [checkOnly] set it changes nothing and fails if anything is out of sync. The check
  * works offline and covers the generated sources and the set of drawables; with [download]
@@ -77,9 +78,21 @@ public abstract class SyncIconsTask : DefaultTask() {
             throw GradleException("--no-download only applies to checkIcons. syncIcons always downloads every icon.")
         }
 
+        val missingCustom = icons.filter { it.custom }
+            .map { drawables.resolve(it.fileName) }
+            .filterNot { it.exists() }
+        if (missingCustom.isNotEmpty()) {
+            throw GradleException(
+                "Custom icons must be checked in:\n" +
+                    missingCustom.sorted().joinToString("\n") { "  ${it.relativeTo(rootDirectory)}" },
+            )
+        }
+
         val expected = linkedMapOf<File, String>()
         if (!check || download.get()) {
-            download(icons).forEach { (icon, xml) -> expected[drawables.resolve(icon.fileName)] = xml }
+            download(icons.filterNot { it.custom }).forEach { (icon, xml) ->
+                expected[drawables.resolve(icon.fileName)] = xml
+            }
         }
         IconsSourceGenerator.generate(packageName.get(), iconsName.get(), namedIconName.get(), icons).forEach {
             expected[sources.resolve(it.relativePath)] = it.toString()
