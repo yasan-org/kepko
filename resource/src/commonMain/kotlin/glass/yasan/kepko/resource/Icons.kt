@@ -78,6 +78,10 @@ public object Icons {
         @Composable
         get() = painterResource(Res.drawable.ic_brand_gumroad)
 
+    public val brandInstagram: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_brand_instagram)
+
     public val brandKagi: Painter
         @Composable
         get() = painterResource(Res.drawable.ic_brand_kagi)

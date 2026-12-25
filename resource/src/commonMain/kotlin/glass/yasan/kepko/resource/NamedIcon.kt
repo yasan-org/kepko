@@ -27,6 +27,7 @@ public enum class NamedIcon(
     BRAND_GOOGLE(id = "brand_google", painter = { Icons.brandGoogle }),
     BRAND_GOOGLE_MAPS(id = "brand_google_maps", painter = { Icons.brandGoogleMaps }),
     BRAND_GUMROAD(id = "brand_gumroad", painter = { Icons.brandGumroad }),
+    BRAND_INSTAGRAM(id = "brand_instagram", painter = { Icons.brandInstagram }),
     BRAND_KAGI(id = "brand_kagi", painter = { Icons.brandKagi }),
     BRAND_MASTODON(id = "brand_mastodon", painter = { Icons.brandMastodon }),
     BRAND_MISTRAL(id = "brand_mistral", painter = { Icons.brandMistral }),
