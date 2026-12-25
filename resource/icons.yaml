@@ -19,6 +19,9 @@
 #   - name: chevron_down          # -> ic_chevron_down.xml, Icons.chevronDown, NamedIcon.CHEVRON_DOWN
 #     symbol: keyboard_arrow_down # Material Symbols name (may start with a digit, e.g. 3d_rotation)
 #     fill: false
+#
+# Brand icons are checked in drawables and listed with `custom: true`; syncIcons leaves their
+# drawables untouched and still generates their Icons property and NamedIcon entry.
 
 defaults:
   style: rounded
@@ -124,3 +127,54 @@ icons:
   - visibility_off
   - wand_stars
   - warning
+  # Brand icons.
+  - name: brand_bing
+    custom: true
+  - name: brand_bluesky
+    custom: true
+  - name: brand_brave
+    custom: true
+  - name: brand_chatgpt
+    custom: true
+  - name: brand_claude
+    custom: true
+  - name: brand_discord
+    custom: true
+  - name: brand_duck
+    custom: true
+  - name: brand_ecosia
+    custom: true
+  - name: brand_github
+    custom: true
+  - name: brand_google
+    custom: true
+  - name: brand_google_maps
+    custom: true
+  - name: brand_gumroad
+    custom: true
+  - name: brand_kagi
+    custom: true
+  - name: brand_mastodon
+    custom: true
+  - name: brand_mistral
+    custom: true
+  - name: brand_perplexity
+    custom: true
+  - name: brand_play_store
+    custom: true
+  - name: brand_reddit
+    custom: true
+  - name: brand_spotify
+    custom: true
+  - name: brand_telegram
+    custom: true
+  - name: brand_twitter
+    custom: true
+  - name: brand_wikipedia
+    custom: true
+  - name: brand_yahoo
+    custom: true
+  - name: brand_yandex
+    custom: true
+  - name: brand_youtube
+    custom: true

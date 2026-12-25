@@ -21,6 +21,8 @@ internal data class Icon(
     val weight: Int,
     val grade: Int,
     val size: Int,
+    /** Checked-in drawable that is not downloaded from Material Symbols. */
+    val custom: Boolean,
 ) {
     val fileName: String get() = "ic_$name.xml"
 
@@ -66,6 +68,8 @@ internal data class Icon(
  *   - add
  *   - name: lightbulb
  *     symbol: lightbulb_2
+ *   - name: brand_discord
+ *     custom: true
  * ```
  */
 internal object IconManifest {
@@ -78,7 +82,7 @@ internal object IconManifest {
 
     private val topLevelKeys = setOf("defaults", "icons")
     private val settingKeys = setOf("style", "fill", "weight", "grade", "size")
-    private val iconKeys = settingKeys + setOf("name", "symbol")
+    private val iconKeys = settingKeys + setOf("name", "symbol", "custom")
 
     fun read(file: File): List<Icon> {
         val settings = LoadSettings.builder().setAllowDuplicateKeys(false).build()
@@ -129,6 +133,28 @@ internal object IconManifest {
         }
         val name = fields["name"] as? String ?: fail(file, "icon entry without a string name: $entry")
         (fields.keys - iconKeys).firstOrNull()?.let { fail(file, "$name: unknown key '$it'") }
+        if (!namePattern.matches(name)) {
+            fail(file, "$name: names must be lowercase snake_case starting with a letter")
+        }
+        val custom = when (val value = fields["custom"]) {
+            null -> false
+            is Boolean -> value
+            else -> fail(file, "$name: custom must be true or false")
+        }
+        if (custom) {
+            val conflicting = fields.keys.firstOrNull { it in settingKeys || it == "symbol" }
+            if (conflicting != null) fail(file, "$name: custom icons cannot set '$conflicting'")
+            return Icon(
+                name = name,
+                symbol = name,
+                style = IconStyle.ROUNDED,
+                fill = true,
+                weight = Icon.DEFAULT_WEIGHT,
+                grade = 0,
+                size = 24,
+                custom = true,
+            )
+        }
         fun setting(key: String): Any? = if (fields.containsKey(key)) fields[key] else defaults[key]
 
         val symbol = when (val value = fields["symbol"]) {
@@ -137,9 +163,6 @@ internal object IconManifest {
             // YAML reads symbols such as `360` as numbers.
             is Number -> value.toString()
             else -> fail(file, "$name: symbol must be a string")
-        }
-        if (!namePattern.matches(name)) {
-            fail(file, "$name: names must be lowercase snake_case starting with a letter")
         }
         if (!symbolPattern.matches(symbol)) fail(file, "$name: invalid symbol '$symbol'")
 
@@ -153,7 +176,7 @@ internal object IconManifest {
         val size = (setting("size") as? Int)?.takeIf { it in Icon.SIZES }
             ?: fail(file, "$name: size must be one of ${Icon.SIZES}")
 
-        return Icon(name, symbol, style, fill, weight, grade, size)
+        return Icon(name, symbol, style, fill, weight, grade, size, custom = false)
     }
 
     private fun fail(file: File, message: String): Nothing = throw GradleException("${file.name}: $message")
