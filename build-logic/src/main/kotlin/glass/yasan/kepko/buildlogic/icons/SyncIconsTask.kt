@@ -78,7 +78,7 @@ public abstract class SyncIconsTask : DefaultTask() {
             throw GradleException("--no-download only applies to checkIcons. syncIcons always downloads every icon.")
         }
 
-        val missingCustom = icons.filter { it.custom }
+        val missingCustom = icons.filter { it.isCustom }
             .map { drawables.resolve(it.fileName) }
             .filterNot { it.exists() }
         if (missingCustom.isNotEmpty()) {
@@ -90,7 +90,7 @@ public abstract class SyncIconsTask : DefaultTask() {
 
         val expected = linkedMapOf<File, String>()
         if (!check || download.get()) {
-            download(icons.filterNot { it.custom }).forEach { (icon, xml) ->
+            download(icons.filterNot { it.isCustom }).forEach { (icon, xml) ->
                 expected[drawables.resolve(icon.fileName)] = xml
             }
         }

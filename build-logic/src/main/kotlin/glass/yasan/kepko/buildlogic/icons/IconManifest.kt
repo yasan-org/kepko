@@ -22,7 +22,7 @@ internal data class Icon(
     val grade: Int,
     val size: Int,
     /** Checked-in drawable that is not downloaded from Material Symbols. */
-    val custom: Boolean,
+    val isCustom: Boolean,
 ) {
     val fileName: String get() = "ic_$name.xml"
 
@@ -136,12 +136,12 @@ internal object IconManifest {
         if (!namePattern.matches(name)) {
             fail(file, "$name: names must be lowercase snake_case starting with a letter")
         }
-        val custom = when (val value = fields["custom"]) {
+        val isCustom = when (val value = fields["custom"]) {
             null -> false
             is Boolean -> value
             else -> fail(file, "$name: custom must be true or false")
         }
-        if (custom) {
+        if (isCustom) {
             val conflicting = fields.keys.firstOrNull { it in settingKeys || it == "symbol" }
             if (conflicting != null) fail(file, "$name: custom icons cannot set '$conflicting'")
             return Icon(
@@ -152,7 +152,7 @@ internal object IconManifest {
                 weight = Icon.DEFAULT_WEIGHT,
                 grade = 0,
                 size = 24,
-                custom = true,
+                isCustom = true,
             )
         }
         fun setting(key: String): Any? = if (fields.containsKey(key)) fields[key] else defaults[key]
@@ -176,7 +176,7 @@ internal object IconManifest {
         val size = (setting("size") as? Int)?.takeIf { it in Icon.SIZES }
             ?: fail(file, "$name: size must be one of ${Icon.SIZES}")
 
-        return Icon(name, symbol, style, fill, weight, grade, size, custom = false)
+        return Icon(name, symbol, style, fill, weight, grade, size, isCustom = false)
     }
 
     private fun fail(file: File, message: String): Nothing = throw GradleException("${file.name}: $message")
