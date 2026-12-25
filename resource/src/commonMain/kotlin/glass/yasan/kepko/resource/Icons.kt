@@ -54,9 +54,9 @@ public object Icons {
         @Composable
         get() = painterResource(Res.drawable.ic_brand_discord)
 
-    public val brandDuck: Painter
+    public val brandDuckduckgo: Painter
         @Composable
-        get() = painterResource(Res.drawable.ic_brand_duck)
+        get() = painterResource(Res.drawable.ic_brand_duckduckgo)
 
     public val brandEcosia: Painter
         @Composable

@@ -21,7 +21,7 @@ public enum class NamedIcon(
     BRAND_CHATGPT(id = "brand_chatgpt", painter = { Icons.brandChatgpt }),
     BRAND_CLAUDE(id = "brand_claude", painter = { Icons.brandClaude }),
     BRAND_DISCORD(id = "brand_discord", painter = { Icons.brandDiscord }),
-    BRAND_DUCK(id = "brand_duck", painter = { Icons.brandDuck }),
+    BRAND_DUCKDUCKGO(id = "brand_duckduckgo", painter = { Icons.brandDuckduckgo }),
     BRAND_ECOSIA(id = "brand_ecosia", painter = { Icons.brandEcosia }),
     BRAND_GITHUB(id = "brand_github", painter = { Icons.brandGithub }),
     BRAND_GOOGLE(id = "brand_google", painter = { Icons.brandGoogle }),
