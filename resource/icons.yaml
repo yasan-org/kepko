@@ -152,6 +152,8 @@ icons:
     custom: true
   - name: brand_gumroad
     custom: true
+  - name: brand_instagram
+    custom: true
   - name: brand_kagi
     custom: true
   - name: brand_mastodon
