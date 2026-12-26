@@ -38,7 +38,10 @@ import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.system.DialogNavigationBarContrastEffect
 import glass.yasan.kepko.foundation.system.withoutDismissOnBackPress
 import glass.yasan.kepko.foundation.theme.KepkoTheme
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.material3.ModalBottomSheet as Material3ModalBottomSheet
 
 /**
@@ -135,15 +138,37 @@ private fun ModalBottomSheetBackHandler(
                 scope.launch { backOffset.animateTo(0f) }
                 scope.launch { sheetState.partialExpand() }
             } else {
-                scope.launch { sheetState.hide() }.invokeOnCompletion {
-                    if (!sheetState.isVisible) {
-                        onDismissRequest()
-                        scope.launch { backOffset.snapTo(0f) }
+                scope.launch {
+                    try {
+                        sheetState.hide()
+                    } catch (cancellation: CancellationException) {
+                        withContext(NonCancellable) {
+                            restoreAfterHide(sheetState, backOffset, onDismissRequest)
+                        }
+                        throw cancellation
                     }
+                    restoreAfterHide(sheetState, backOffset, onDismissRequest)
                 }
             }
         },
     )
+}
+
+/**
+ * Resets the gesture offset whether the sheet hid or stayed visible, and reports dismissal only if it hid.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+private suspend fun restoreAfterHide(
+    sheetState: SheetState,
+    backOffset: Animatable<Float, AnimationVector1D>,
+    onDismissRequest: () -> Unit,
+) {
+    if (sheetState.isVisible) {
+        backOffset.animateTo(0f)
+    } else {
+        backOffset.snapTo(0f)
+        onDismissRequest()
+    }
 }
 
 @Composable

@@ -29,12 +29,59 @@ public actual fun hostSystemBarsModalBottomSheetProperties(
 @InternalKepkoApi
 @ExperimentalMaterial3Api
 @Composable
-public actual fun ModalBottomSheetProperties.withoutDismissOnBackPress(): ModalBottomSheetProperties =
-    rememberHostSystemBarsProperties(
-        securePolicy = securePolicy,
-        shouldDismissOnBackPress = false,
-        shouldDismissOnClickOutside = shouldDismissOnClickOutside,
-    )
+public actual fun ModalBottomSheetProperties.withoutDismissOnBackPress(): ModalBottomSheetProperties {
+    val appearance = explicitSystemBarAppearance()
+    return remember(securePolicy, shouldDismissOnClickOutside, appearance) {
+        if (appearance == null) {
+            ModalBottomSheetProperties(
+                securePolicy = securePolicy,
+                shouldDismissOnBackPress = false,
+                shouldDismissOnClickOutside = shouldDismissOnClickOutside,
+            )
+        } else {
+            ModalBottomSheetProperties(
+                isAppearanceLightStatusBars = appearance.isAppearanceLightStatusBars,
+                isAppearanceLightNavigationBars = appearance.isAppearanceLightNavigationBars,
+                securePolicy = securePolicy,
+                shouldDismissOnBackPress = false,
+                shouldDismissOnClickOutside = shouldDismissOnClickOutside,
+            )
+        }
+    }
+}
+
+/**
+ * Reads the explicit system-bar appearance of these properties by comparing with instances built through the public
+ * constructors, since Material3 keeps those values internal.
+ */
+@ExperimentalMaterial3Api
+private fun ModalBottomSheetProperties.explicitSystemBarAppearance(): SystemBarAppearance? {
+    for (isAppearanceLightStatusBars in booleanValues) {
+        for (isAppearanceLightNavigationBars in booleanValues) {
+            val candidate = ModalBottomSheetProperties(
+                isAppearanceLightStatusBars = isAppearanceLightStatusBars,
+                isAppearanceLightNavigationBars = isAppearanceLightNavigationBars,
+                securePolicy = securePolicy,
+                shouldDismissOnBackPress = shouldDismissOnBackPress,
+                shouldDismissOnClickOutside = shouldDismissOnClickOutside,
+            )
+            if (this == candidate) {
+                return SystemBarAppearance(
+                    isAppearanceLightStatusBars = isAppearanceLightStatusBars,
+                    isAppearanceLightNavigationBars = isAppearanceLightNavigationBars,
+                )
+            }
+        }
+    }
+    return null
+}
+
+private val booleanValues = listOf(true, false)
+
+private data class SystemBarAppearance(
+    val isAppearanceLightStatusBars: Boolean,
+    val isAppearanceLightNavigationBars: Boolean,
+)
 
 @ExperimentalMaterial3Api
 @Composable

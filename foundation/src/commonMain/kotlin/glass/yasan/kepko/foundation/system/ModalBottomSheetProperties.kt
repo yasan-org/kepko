@@ -26,8 +26,7 @@ public expect fun hostSystemBarsModalBottomSheetProperties(
  * These properties with back presses left to the caller: for a sheet that handles the back gesture itself, so that
  * Material3 does not handle it too.
  *
- * On Android the system bar icons keep the appearance of the window behind the sheet, as with
- * [hostSystemBarsModalBottomSheetProperties], and the secure flag policy is kept.
+ * On Android the system bar icon appearance and the secure flag policy are kept.
  */
 @InternalKepkoApi
 @ExperimentalMaterial3Api
