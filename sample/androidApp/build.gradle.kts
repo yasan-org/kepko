@@ -22,7 +22,7 @@ android {
         minSdk = libs.versions.sample.android.sdk.min.get().toInt()
         targetSdk = libs.versions.sample.android.sdk.target.get().toInt()
         // Raised by scripts/release.sh.
-        versionCode = 3
+        versionCode = 4
         versionName = project.version.toString()
     }
 
