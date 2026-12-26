@@ -63,7 +63,6 @@ kotlin {
 
         val jvmTest = getByName("jvmTest") {
             dependencies {
-                implementation(compose.desktop.currentOs)
                 implementation(libs.jetbrains.compose.foundation)
                 implementation(libs.roborazzi.compose.desktop)
                 implementation(libs.jetbrains.kotlin.reflect)

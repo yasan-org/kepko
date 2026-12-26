@@ -79,11 +79,6 @@ kotlin {
                 implementation(libs.androidx.startup.runtime)
             }
         }
-        val jvmMain = getByName("jvmMain") {
-            dependencies {
-                implementation(compose.desktop.currentOs)
-            }
-        }
         val jvmTest = getByName("jvmTest") {
             dependencies {
                 implementation(libs.composable.preview.scanner.jvm)
