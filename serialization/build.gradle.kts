@@ -71,9 +71,6 @@ kotlin {
 
         val jvmMain = getByName("jvmMain") {
             dependsOn(nonAndroidMain)
-            dependencies {
-                implementation(compose.desktop.currentOs)
-            }
         }
 
         val jsMain = getByName("jsMain") {

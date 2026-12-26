@@ -88,9 +88,6 @@ kotlin {
         }
         jvmMain {
             dependsOn(nonMobileMain)
-            dependencies {
-                implementation(compose.desktop.currentOs)
-            }
         }
         jsMain { dependsOn(nonMobileMain) }
         wasmJsMain { dependsOn(nonMobileMain) }

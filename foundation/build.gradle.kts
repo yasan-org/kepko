@@ -90,9 +90,6 @@ kotlin {
 
         val jvmMain = getByName("jvmMain") {
             dependsOn(nonMobileMain)
-            dependencies {
-                implementation(compose.desktop.currentOs)
-            }
         }
 
         val jvmTest = getByName("jvmTest") {
