@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "kepko-sample-desktop-hot-reload": {
+    "desktop-hot-reload": {
       "command": "./gradlew",
       "args": ["--no-daemon", "--quiet", "--console=plain", ":sample:composeApp:hotMcpServerJvm"]
     }
