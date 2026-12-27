@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
  * Applies background colors to both system bars. A `null` color leaves that bar unchanged.
  *
  * On macOS (opaque JVM windows), the status bar color also colors the native
- * title bar. Pass `KepkoTheme.colors.foreground` to match the Kepko title bar.
+ * title bar.
  *
  * @see StatusBarColorEffect
  * @see NavigationBarColorEffect
