@@ -89,7 +89,7 @@ kotlin {
         }
 
         val jvmMain = getByName("jvmMain") {
-            dependsOn(nonMobileMain)
+            dependsOn(nonAndroidMain)
         }
 
         val jvmTest = getByName("jvmTest") {
