@@ -73,7 +73,8 @@ private fun TitleBarAppearanceEffect(root: JRootPane, backgroundColor: Color) {
 private fun TitleBarBackgroundEffect(root: JRootPane, titleHeight: Int, backgroundColor: Color) {
     DisposableEffect(root, titleHeight, backgroundColor) {
         val previousBorder = root.border
-        val title = BorderFactory.createMatteBorder(titleHeight, 0, 0, 0, AwtColor(backgroundColor.toArgb()))
+        // hasalpha: keep a translucent background translucent instead of painting it opaque.
+        val title = BorderFactory.createMatteBorder(titleHeight, 0, 0, 0, AwtColor(backgroundColor.toArgb(), true))
         root.border = BorderFactory.createCompoundBorder(title, previousBorder)
         onDispose { root.border = previousBorder }
     }
