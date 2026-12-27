@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.toArgb
 import glass.yasan.kepko.foundation.color.isDark
 import io.github.kdroidfilter.platformtools.darkmodedetector.mac.setMacOsAdaptiveTitleBar
 import javax.swing.BorderFactory
+import javax.swing.JRootPane
 import javax.swing.RootPaneContainer
 import java.awt.Color as AwtColor
 
@@ -31,6 +32,19 @@ public actual fun StatusBarColorEffect(backgroundColor: Color) {
     // Measure before extending the content under the native title and traffic lights.
     val titleHeight = remember(window) { window.insets.top }
     if (titleHeight <= 0) return
+
+    TransparentTitleBarEffect(root)
+    TitleBarAppearanceEffect(root, backgroundColor)
+    TitleBarBackgroundEffect(root, titleHeight, backgroundColor)
+}
+
+@Composable
+public actual fun NavigationBarColorEffect(backgroundColor: Color) {
+    /* No-op */
+}
+
+@Composable
+private fun TransparentTitleBarEffect(root: JRootPane) {
     DisposableEffect(root) {
         // macOS reads both properties with value.toString(), even during disposal.
         val previousFullContent = root.getClientProperty(FULL_WINDOW_CONTENT) ?: false
@@ -42,6 +56,10 @@ public actual fun StatusBarColorEffect(backgroundColor: Color) {
             root.putClientProperty(TRANSPARENT_TITLE_BAR, previousTransparency)
         }
     }
+}
+
+@Composable
+private fun TitleBarAppearanceEffect(root: JRootPane, backgroundColor: Color) {
     // JetBrains Runtime lets macOS choose contrasting native title text per window.
     val appearance = if (backgroundColor.isDark()) "NSAppearanceNameDarkAqua" else "NSAppearanceNameAqua"
     DisposableEffect(root, appearance) {
@@ -49,6 +67,10 @@ public actual fun StatusBarColorEffect(backgroundColor: Color) {
         root.putClientProperty(WINDOW_APPEARANCE, appearance)
         onDispose { root.putClientProperty(WINDOW_APPEARANCE, previousAppearance) }
     }
+}
+
+@Composable
+private fun TitleBarBackgroundEffect(root: JRootPane, titleHeight: Int, backgroundColor: Color) {
     DisposableEffect(root, titleHeight, backgroundColor) {
         val previousBorder = root.border
         val title = BorderFactory.createMatteBorder(titleHeight, 0, 0, 0, AwtColor(backgroundColor.toArgb()))
@@ -60,8 +82,3 @@ public actual fun StatusBarColorEffect(backgroundColor: Color) {
 private const val FULL_WINDOW_CONTENT = "apple.awt.fullWindowContent"
 private const val WINDOW_APPEARANCE = "apple.awt.windowAppearance"
 private const val TRANSPARENT_TITLE_BAR = "apple.awt.transparentTitleBar"
-
-@Composable
-public actual fun NavigationBarColorEffect(backgroundColor: Color) {
-    /* No-op */
-}
