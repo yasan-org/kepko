@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.system.hostSystemBarsModalBottomSheetProperties
 import glass.yasan.kepko.foundation.theme.KepkoTheme
@@ -19,6 +20,11 @@ public object ModalBottomSheetDefaults {
     public val sheetMaxWidth: Dp = Material3BottomSheetDefaults.SheetMaxWidth
 
     public val shape: Shape = RectangleShape
+
+    /**
+     * How far a back gesture pulls the sheet down from its top at full progress, before the sheet is let go.
+     */
+    public val predictiveBackMaxOffset: Dp = 96.dp
 
     public val scrimColor: Color
         @Composable get() = KepkoTheme.colors.scrim
