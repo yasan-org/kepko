@@ -217,7 +217,9 @@ jobs:
 
       - name: Regenerate Snapshots
         if: steps.verify.outcome == 'failure'
-        run: ./gradlew :resource:cleanRecordSnapshots :component:cleanRecordSnapshots :persistence:cleanRecordSnapshots :sample:composeApp:cleanRecordSnapshots
+        run: |
+          ./gradlew cleanSnapshots
+          ./gradlew recordRoborazziJvm -PcleanRecordSnapshots
 
       - name: Create the bot token
         id: app

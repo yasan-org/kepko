@@ -29,7 +29,9 @@ jobs:
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Regenerate Snapshots
-        run: ./gradlew :resource:cleanRecordSnapshots :component:cleanRecordSnapshots :persistence:cleanRecordSnapshots :sample:composeApp:cleanRecordSnapshots
+        run: |
+          ./gradlew cleanSnapshots
+          ./gradlew recordRoborazziJvm -PcleanRecordSnapshots
 
       - name: Create the bot token
         id: app
