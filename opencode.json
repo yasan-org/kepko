@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "kepko-sample-desktop-hot-reload": {
+        "type": "local",
+        "command": ["./gradlew", "--no-daemon", "--quiet", "--console=plain", ":sample:composeApp:hotMcpServerJvm"]
+      }
+    }
+  }
+}
