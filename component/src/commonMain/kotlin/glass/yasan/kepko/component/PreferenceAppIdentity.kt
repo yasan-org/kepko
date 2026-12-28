@@ -16,8 +16,8 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import glass.yasan.kepko.icon.Icons
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import org.jetbrains.compose.resources.painterResource
 
 @Composable
 public fun PreferenceAppIdentity(
@@ -120,21 +120,21 @@ private fun PreviewContent() {
             PreferenceAppIdentity(
                 title = title,
                 versionName = versionName,
-                icon = painterResource(resource = Res.drawable.ic_asterisk),
+                icon = Icons.asterisk,
                 extras = arrayOf(100.toString(), "flavor"),
                 badge = Badge.beta,
             )
             HorizontalDivider()
             PreferenceAppIdentity(
                 title = title,
-                icon = painterResource(resource = Res.drawable.ic_asterisk),
+                icon = Icons.asterisk,
                 versionName = versionName,
                 extras = arrayOf("sega", "bodega", "2023"),
             )
             HorizontalDivider()
             PreferenceAppIdentity(
                 title = title,
-                icon = painterResource(resource = Res.drawable.ic_asterisk),
+                icon = Icons.asterisk,
                 versionName = "1.0.0",
             )
             HorizontalDivider()

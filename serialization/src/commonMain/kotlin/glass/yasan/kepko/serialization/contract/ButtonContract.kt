@@ -2,7 +2,7 @@ package glass.yasan.kepko.serialization.contract
 
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.color.NamedColor
-import glass.yasan.kepko.resource.NamedIcon
+import glass.yasan.kepko.icon.NamedIcon
 import glass.yasan.kepko.serialization.serializer.NamedColorSerializer
 import glass.yasan.kepko.serialization.serializer.NamedIconSerializer
 import kotlinx.serialization.SerialName

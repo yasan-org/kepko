@@ -18,7 +18,7 @@ import glass.yasan.kepko.component.PreferenceRadioGroupItem
 import glass.yasan.kepko.component.PreferenceSlider
 import glass.yasan.kepko.component.PreferenceSwitch
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.resource.Icons
+import glass.yasan.kepko.icon.Icons
 import glass.yasan.kepko.sample.ReadmeScreenshotTests.Companion.LOREM_IPSUM
 import glass.yasan.kepko.sample.ReadmeScreenshotTests.Companion.previewWidth
 

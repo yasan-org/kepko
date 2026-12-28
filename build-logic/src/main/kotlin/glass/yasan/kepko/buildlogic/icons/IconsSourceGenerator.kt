@@ -24,16 +24,22 @@ internal object IconsSourceGenerator {
     private val painter = ClassName("androidx.compose.ui.graphics.painter", "Painter")
     private val painterResource = MemberName("org.jetbrains.compose.resources", "painterResource")
 
-    fun generate(packageName: String, iconsName: String, namedIconName: String, icons: List<Icon>): List<FileSpec> {
+    fun generate(
+        packageName: String,
+        resPackageName: String,
+        iconsName: String,
+        namedIconName: String,
+        icons: List<Icon>,
+    ): List<FileSpec> {
         val sorted = icons.sortedBy { it.propertyName.lowercase() }
         return listOf(
-            icons(packageName, iconsName, sorted),
+            icons(packageName, resPackageName, iconsName, sorted),
             namedIcon(packageName, iconsName, namedIconName, sorted),
         )
     }
 
-    private fun icons(packageName: String, iconsName: String, icons: List<Icon>): FileSpec {
-        val res = ClassName(packageName, "Res")
+    private fun icons(packageName: String, resPackageName: String, iconsName: String, icons: List<Icon>): FileSpec {
+        val res = ClassName(resPackageName, "Res")
         val type = TypeSpec.objectBuilder(iconsName)
             .addModifiers(KModifier.PUBLIC)
             .addProperties(
@@ -49,7 +55,11 @@ internal object IconsSourceGenerator {
                 },
             )
             .build()
-        return file(packageName, iconsName, type)
+        val builder = file(packageName, iconsName, type).toBuilder()
+        if (resPackageName != packageName) {
+            icons.forEach { icon -> builder.addImport(resPackageName, icon.resourceName) }
+        }
+        return builder.build()
     }
 
     private fun namedIcon(packageName: String, iconsName: String, namedIconName: String, icons: List<Icon>): FileSpec {

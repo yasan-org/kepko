@@ -10,7 +10,7 @@
       </option>
       <option name="taskNames">
         <list>
-          <option value="resource:verifySnapshots" />
+          <option value="icons:verifySnapshots" />
           <option value="component:verifySnapshots" />
           <option value="persistence:verifySnapshots" />
         </list>

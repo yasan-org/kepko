@@ -9,8 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
+import glass.yasan.kepko.icon.Icons
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import org.jetbrains.compose.resources.painterResource
 
 @Composable
 public fun PreferenceRadioButton(
@@ -130,7 +130,7 @@ private fun PreviewContent() {
                     title = "PreferenceRadioButton",
                     selected = annotationIndex != 1 || descriptionIndex != 1,
                     onClick = {},
-                    leadingIcon = painterResource(Res.drawable.ic_asterisk),
+                    leadingIcon = Icons.asterisk,
                     modifier = Modifier.padding(horizontal = 16.dp),
                     description = description,
                     badge = badge,
@@ -142,7 +142,7 @@ private fun PreviewContent() {
             selected = false,
             onClick = {},
             enabled = false,
-            leadingIcon = painterResource(Res.drawable.ic_asterisk),
+            leadingIcon = Icons.asterisk,
             reverse = true,
             modifier = Modifier.padding(horizontal = 16.dp),
         )

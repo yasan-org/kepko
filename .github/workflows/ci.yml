@@ -36,7 +36,7 @@ jobs:
         run: ./gradlew detekt
 
       - name: Check Icons
-        run: ./gradlew :resource:checkIcons
+        run: ./gradlew :icons:checkIcons
 
   jvm-build:
     name: JVM Build
@@ -201,7 +201,7 @@ jobs:
       - name: Verify Snapshots
         id: verify
         continue-on-error: true
-        run: ./gradlew :resource:verifySnapshots :component:verifySnapshots :persistence:verifySnapshots :sample:composeApp:verifySnapshots
+        run: ./gradlew :icons:verifySnapshots :component:verifySnapshots :persistence:verifySnapshots :sample:composeApp:verifySnapshots
 
       - name: Upload Diffs
         if: steps.verify.outcome == 'failure'
@@ -209,7 +209,7 @@ jobs:
         with:
           name: snapshot-diffs
           path: |
-            resource/build/outputs/roborazzi/
+            icons/build/outputs/roborazzi/
             component/build/outputs/roborazzi/
             persistence/build/outputs/roborazzi/
             sample/composeApp/build/outputs/roborazzi/
@@ -238,7 +238,7 @@ jobs:
           [[ "$GITHUB_REF" == refs/heads/* ]] || exit 1
           git config user.name "yasan-glass-bot[bot]"
           git config user.email "346567311+yasan-glass-bot[bot]@users.noreply.github.com"
-          git add resource/src/jvmTest/snapshots/ component/src/jvmTest/snapshots/ persistence/src/jvmTest/snapshots/ sample/composeApp/assets/readme/
+          git add icons/src/jvmTest/snapshots/ component/src/jvmTest/snapshots/ persistence/src/jvmTest/snapshots/ sample/composeApp/assets/readme/
           git commit -m "Regenerate snapshots [skip ci]"
           git -c http.https://github.com/.extraheader= -c credential.helper= -c 'credential.helper=!gh auth git-credential' push "https://github.com/${GITHUB_REPOSITORY}.git" "HEAD:$GITHUB_REF"
 

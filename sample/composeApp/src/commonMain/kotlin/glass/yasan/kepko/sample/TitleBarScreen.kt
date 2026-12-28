@@ -16,7 +16,7 @@ import glass.yasan.kepko.component.IconButton
 import glass.yasan.kepko.component.Scaffold
 import glass.yasan.kepko.component.Text
 import glass.yasan.kepko.component.TitleBar
-import glass.yasan.kepko.resource.Icons
+import glass.yasan.kepko.icon.Icons
 
 @Suppress("LongMethod")
 @Composable

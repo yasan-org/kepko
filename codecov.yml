@@ -4,10 +4,18 @@ coverage:
 
 component_management:
   individual_components:
-    - component_id: resource
-      name: ":resource"
+    - component_id: icons
+      name: ":icons"
       paths:
-        - "resource/src/**"
+        - "icons/src/**"
+    - component_id: strings
+      name: ":strings"
+      paths:
+        - "strings/src/**"
+    - component_id: fonts
+      name: ":fonts"
+      paths:
+        - "fonts/src/**"
     - component_id: foundation
       name: ":foundation"
       paths:

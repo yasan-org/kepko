@@ -54,9 +54,9 @@ kotlin {
     sourceSets {
         val commonMain = getByName("commonMain") {
             dependencies {
-                api(project(":resource"))
+                api(project(":fonts"))
+                api(project(":strings"))
 
-                implementation(libs.jetbrains.compose.components.resources)
                 implementation(libs.jetbrains.compose.ui.tooling.preview)
                 implementation(libs.jetbrains.compose.foundation)
                 implementation(libs.jetbrains.compose.material3)
@@ -113,11 +113,6 @@ dependencies {
     "androidRuntimeClasspath"(libs.jetbrains.compose.ui.tooling)
 }
 
-compose.resources {
-    publicResClass = false
-    packageOfResClass = "glass.yasan.kepko.$artifactId"
-    generateResClass = auto
-}
 
 configure<MavenPublishBaseExtension> {
     coordinates(artifactId = artifactId)

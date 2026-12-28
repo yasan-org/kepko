@@ -68,6 +68,9 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(project(":navigation"))
+                implementation(project(":icons"))
+                implementation(project(":strings"))
+                implementation(project(":fonts"))
                 implementation(project(":persistence"))
                 implementation(project(":serialization"))
 
@@ -93,7 +96,9 @@ kotlin {
         wasmJsMain { dependsOn(nonMobileMain) }
         jvmTest {
             dependencies {
-                implementation(project(":resource"))
+                implementation(project(":icons"))
+                implementation(project(":strings"))
+                implementation(project(":fonts"))
                 implementation(libs.composable.preview.scanner.jvm)
                 implementation(libs.roborazzi.compose.desktop)
                 implementation(libs.jetbrains.kotlin.test)

@@ -53,6 +53,9 @@ public abstract class SyncIconsTask : DefaultTask() {
     public abstract val packageName: Property<String>
 
     @get:Input
+    public abstract val resPackageName: Property<String>
+
+    @get:Input
     public abstract val iconsName: Property<String>
 
     @get:Input
@@ -94,7 +97,13 @@ public abstract class SyncIconsTask : DefaultTask() {
                 expected[drawables.resolve(icon.fileName)] = xml
             }
         }
-        IconsSourceGenerator.generate(packageName.get(), iconsName.get(), namedIconName.get(), icons).forEach {
+        IconsSourceGenerator.generate(
+            packageName.get(),
+            resPackageName.get(),
+            iconsName.get(),
+            namedIconName.get(),
+            icons,
+        ).forEach {
             expected[sources.resolve(it.relativePath)] = it.toString()
         }
 

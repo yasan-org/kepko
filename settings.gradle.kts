@@ -24,7 +24,9 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "kepko"
-include(":resource")
+include(":icons")
+include(":strings")
+include(":fonts")
 include(":foundation")
 include(":component")
 include(":serialization")

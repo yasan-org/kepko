@@ -14,7 +14,7 @@ import glass.yasan.kepko.component.PreferenceRadioGroupItem
 import glass.yasan.kepko.component.Scaffold
 import glass.yasan.kepko.persistence.PersistentPreferenceThemeButton
 import glass.yasan.kepko.persistence.UserVisibleProfile
-import glass.yasan.kepko.resource.Icons
+import glass.yasan.kepko.icon.Icons
 
 @Composable
 internal fun ProfilesScreen(
