@@ -2,7 +2,7 @@ import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
-val artifactId = "icons"
+val artifactId = "icon"
 val androidNamespace = "glass.yasan.kepko.icon"
 val iconsPackage = "glass.yasan.kepko.icon"
 

@@ -2,7 +2,7 @@ import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
-val artifactId = "strings"
+val artifactId = "string"
 val androidNamespace = "glass.yasan.kepko.string"
 val packageName = "glass.yasan.kepko.string"
 

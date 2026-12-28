@@ -2,7 +2,7 @@ import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
-val artifactId = "fonts"
+val artifactId = "font"
 val androidNamespace = "glass.yasan.kepko.font"
 val packageName = "glass.yasan.kepko.font"
 
