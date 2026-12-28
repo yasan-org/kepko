@@ -20,10 +20,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import glass.yasan.kepko.icon.Icons
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.color.ProvideLocalContentColor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import org.jetbrains.compose.resources.painterResource
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.OutlinedTextField as Material3OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults as Material3OutlinedTextFieldDefaults
@@ -310,13 +310,13 @@ private fun PreviewContent() {
         OutlinedTextField(
             value = "With leading icon",
             onValueChange = {},
-            leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_asterisk), contentDescription = null) },
+            leadingIcon = { Icon(painter = Icons.asterisk, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
             value = "With trailing icon",
             onValueChange = {},
-            trailingIcon = { Icon(painter = painterResource(Res.drawable.ic_asterisk), contentDescription = null) },
+            trailingIcon = { Icon(painter = Icons.asterisk, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(

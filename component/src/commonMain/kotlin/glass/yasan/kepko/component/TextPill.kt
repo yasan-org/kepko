@@ -28,12 +28,12 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.takeOrElse
+import glass.yasan.kepko.icon.Icons
 import glass.yasan.kepko.foundation.border.borderStrokeFor
 import glass.yasan.kepko.foundation.border.focusBorder
 import glass.yasan.kepko.foundation.color.contentColorFor
 import glass.yasan.kepko.foundation.color.getSemanticColors
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import org.jetbrains.compose.resources.painterResource
 
 @Composable
 public fun TextPill(
@@ -187,18 +187,18 @@ private fun PreviewContent() {
                 TextPill(
                     text = "TextPill",
                     containerColor = containerColor,
-                    leadingIcon = painterResource(Res.drawable.ic_asterisk),
+                    leadingIcon = Icons.asterisk,
                 )
                 TextPill(
                     text = "TextPill",
                     containerColor = containerColor,
-                    trailingIcon = painterResource(Res.drawable.ic_asterisk),
+                    trailingIcon = Icons.asterisk,
                 )
                 TextPill(
                     text = "TextPill",
                     containerColor = containerColor,
-                    leadingIcon = painterResource(Res.drawable.ic_asterisk),
-                    trailingIcon = painterResource(Res.drawable.ic_asterisk),
+                    leadingIcon = Icons.asterisk,
+                    trailingIcon = Icons.asterisk,
                 )
             }
         }

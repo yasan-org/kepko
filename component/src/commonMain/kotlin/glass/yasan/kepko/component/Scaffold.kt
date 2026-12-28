@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.color.contentColorFor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.resource.Icons
+import glass.yasan.kepko.icon.Icons
 import androidx.compose.material3.Scaffold as Material3Scaffold
 
 @Composable

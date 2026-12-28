@@ -59,6 +59,8 @@ kotlin {
         val commonMain = getByName("commonMain") {
             dependencies {
                 api(project(":component"))
+                implementation(project(":icons"))
+                implementation(project(":strings"))
                 implementation(libs.androidx.datastore.preferences.core)
                 implementation(libs.kotlinx.coroutines.core)
                 implementation(libs.jetbrains.compose.ui.tooling.preview)

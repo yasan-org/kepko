@@ -2,7 +2,7 @@ package glass.yasan.kepko.foundation.typography
 
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
-import glass.yasan.kepko.resource.Fonts
+import glass.yasan.kepko.font.Fonts
 
 @Composable
 public fun rubikMonoTypography(): Typography = typography(

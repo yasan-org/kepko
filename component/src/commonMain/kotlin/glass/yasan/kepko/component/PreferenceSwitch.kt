@@ -10,9 +10,9 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
+import glass.yasan.kepko.icon.Icons
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalKepkoApi::class)
 @Composable
@@ -161,7 +161,7 @@ private fun PreviewContent() {
                     enabled = true,
                     onCheckedChange = {},
                     badge = badge,
-                    leadingIcon = painterResource(Res.drawable.ic_asterisk),
+                    leadingIcon = Icons.asterisk,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }

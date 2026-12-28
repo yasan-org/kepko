@@ -20,8 +20,8 @@ import glass.yasan.kepko.foundation.theme.ColorPalette.LIGHT
 import glass.yasan.kepko.foundation.theme.ColorPalette.SOLARIZED_DARK
 import glass.yasan.kepko.foundation.theme.ColorPalette.SOLARIZED_LIGHT
 import glass.yasan.kepko.persistence.internal.PersistenceManagerImpl
-import glass.yasan.kepko.resource.Icons
-import glass.yasan.kepko.resource.Strings
+import glass.yasan.kepko.icon.Icons
+import glass.yasan.kepko.string.Strings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

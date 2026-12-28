@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.component.HorizontalDivider
 import glass.yasan.kepko.component.KeyValue
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.resource.Icons
+import glass.yasan.kepko.icon.Icons
 import kotlinx.coroutines.delay
 
 @Suppress("LongMethod")

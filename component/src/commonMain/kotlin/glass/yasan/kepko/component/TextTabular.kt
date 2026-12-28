@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.animation.core.AnimationSpec
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.resource.Fonts
+import glass.yasan.kepko.font.Fonts
 
 /**
  * A text component that renders each character in an equal-width slot,

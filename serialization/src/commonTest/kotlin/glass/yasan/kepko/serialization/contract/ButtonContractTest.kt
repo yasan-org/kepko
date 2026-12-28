@@ -1,7 +1,7 @@
 package glass.yasan.kepko.serialization.contract
 
 import glass.yasan.kepko.foundation.color.NamedColor
-import glass.yasan.kepko.resource.NamedIcon
+import glass.yasan.kepko.icon.NamedIcon
 import glass.yasan.kepko.serialization.serializer.kepkoJson
 import kotlin.test.Test
 import kotlin.test.assertContains

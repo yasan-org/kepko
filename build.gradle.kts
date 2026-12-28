@@ -20,14 +20,18 @@ plugins {
 }
 
 dependencies {
-    dokka(project(":resource"))
+    dokka(project(":icons"))
+    dokka(project(":fonts"))
+    dokka(project(":strings"))
     dokka(project(":foundation"))
     dokka(project(":component"))
     dokka(project(":serialization"))
     dokka(project(":persistence"))
     dokka(project(":navigation"))
 
-    kover(project(":resource"))
+    kover(project(":icons"))
+    kover(project(":fonts"))
+    kover(project(":strings"))
     kover(project(":foundation"))
     kover(project(":component"))
     kover(project(":serialization"))

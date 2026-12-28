@@ -18,8 +18,11 @@ public abstract class IconsExtension {
     /** Kotlin source root the generated sources are written to. */
     public abstract val sourceDirectory: DirectoryProperty
 
-    /** Package of the generated sources, which must also hold the Compose `Res` class. */
+    /** Package of the generated sources, which is also where `Icons` and `NamedIcon` are exposed. */
     public abstract val packageName: Property<String>
+
+    /** Package of the generated Compose `Res` class, which holds the drawable resources. */
+    public abstract val resPackageName: Property<String>
 
     /** Name of the generated object with one `Painter` property per icon. */
     public abstract val iconsName: Property<String>
@@ -40,6 +43,8 @@ public class IconsPlugin : Plugin<Project> {
             manifest.convention(project.layout.projectDirectory.file("icons.yaml"))
             drawableDirectory.convention(project.layout.projectDirectory.dir("src/commonMain/composeResources/drawable"))
             sourceDirectory.convention(project.layout.projectDirectory.dir("src/commonMain/kotlin"))
+            packageName.convention("glass.yasan.kepko.icon")
+            resPackageName.convention(packageName)
             iconsName.convention("Icons")
             namedIconName.convention("NamedIcon")
         }
@@ -50,6 +55,7 @@ public class IconsPlugin : Plugin<Project> {
             drawableDirectory.set(extension.drawableDirectory)
             sourceDirectory.set(extension.sourceDirectory)
             packageName.set(extension.packageName)
+            resPackageName.set(extension.resPackageName)
             iconsName.set(extension.iconsName)
             namedIconName.set(extension.namedIconName)
             checkOnly.set(check)
