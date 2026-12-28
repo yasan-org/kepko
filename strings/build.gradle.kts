@@ -3,8 +3,8 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 val artifactId = "strings"
-val androidNamespace = "glass.yasan.kepko.string"
-val packageName = "glass.yasan.kepko.string"
+val androidNamespace = "glass.yasan.kepko.strings"
+val packageName = "glass.yasan.kepko.strings"
 
 plugins {
     alias(libs.plugins.jetbrains.kotlin.multiplatform)

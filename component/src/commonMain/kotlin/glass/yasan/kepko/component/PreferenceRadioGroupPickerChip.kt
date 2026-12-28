@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.border.borderStroke
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.icon.Icons
+import glass.yasan.kepko.icons.Icons
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 

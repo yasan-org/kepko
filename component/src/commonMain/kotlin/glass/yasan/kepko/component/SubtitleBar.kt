@@ -12,7 +12,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.icon.Icons
+import glass.yasan.kepko.icons.Icons
 
 @Composable
 public fun SubtitleBar(

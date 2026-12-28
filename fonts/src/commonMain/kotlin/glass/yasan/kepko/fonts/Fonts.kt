@@ -1,4 +1,4 @@
-package glass.yasan.kepko.font
+package glass.yasan.kepko.fonts
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontFamily

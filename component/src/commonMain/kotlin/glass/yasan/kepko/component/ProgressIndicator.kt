@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.string.Strings
+import glass.yasan.kepko.strings.Strings
 import androidx.compose.material3.LinearProgressIndicator as Material3LinearProgressIndicator
 import androidx.compose.material3.CircularProgressIndicator as Material3CircularProgressIndicator
 

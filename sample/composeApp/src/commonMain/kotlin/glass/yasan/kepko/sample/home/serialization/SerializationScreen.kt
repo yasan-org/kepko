@@ -35,7 +35,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import glass.yasan.kepko.foundation.color.NamedColor
-import glass.yasan.kepko.icon.NamedIcon
+import glass.yasan.kepko.icons.NamedIcon
 
 @Composable
 internal fun SerializationScreen(

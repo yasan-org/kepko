@@ -3,8 +3,8 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 val artifactId = "icons"
-val androidNamespace = "glass.yasan.kepko.icon"
-val iconsPackage = "glass.yasan.kepko.icon"
+val androidNamespace = "glass.yasan.kepko.icons"
+val iconsPackage = "glass.yasan.kepko.icons"
 
 plugins {
     alias(libs.plugins.jetbrains.kotlin.multiplatform)

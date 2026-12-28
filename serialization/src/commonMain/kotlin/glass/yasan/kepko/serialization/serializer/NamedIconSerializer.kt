@@ -1,6 +1,6 @@
 package glass.yasan.kepko.serialization.serializer
 
-import glass.yasan.kepko.icon.NamedIcon
+import glass.yasan.kepko.icons.NamedIcon
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind

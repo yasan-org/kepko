@@ -42,8 +42,8 @@ import glass.yasan.kepko.foundation.theme.ColorPalette.Companion.defaultDark
 import glass.yasan.kepko.foundation.theme.ColorPalette.Companion.defaultLight
 import glass.yasan.kepko.foundation.theme.isSystemInDarkTheme
 import glass.yasan.kepko.persistence.internal.asPreferenceRadioGroupItem
-import glass.yasan.kepko.icon.Icons
-import glass.yasan.kepko.string.Strings
+import glass.yasan.kepko.icons.Icons
+import glass.yasan.kepko.strings.Strings
 
 /**
  * A theme preferences screen which allows easy integration when used with [PersistentKepkoTheme].

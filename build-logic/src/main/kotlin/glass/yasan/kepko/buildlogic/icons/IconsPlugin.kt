@@ -43,7 +43,7 @@ public class IconsPlugin : Plugin<Project> {
             manifest.convention(project.layout.projectDirectory.file("icons.yaml"))
             drawableDirectory.convention(project.layout.projectDirectory.dir("src/commonMain/composeResources/drawable"))
             sourceDirectory.convention(project.layout.projectDirectory.dir("src/commonMain/kotlin"))
-            packageName.convention("glass.yasan.kepko.icon")
+            packageName.convention("glass.yasan.kepko.icons")
             resPackageName.convention(packageName)
             iconsName.convention("Icons")
             namedIconName.convention("NamedIcon")

@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.component.extensions.isFullWidth
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.icon.Icons
+import glass.yasan.kepko.icons.Icons
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 

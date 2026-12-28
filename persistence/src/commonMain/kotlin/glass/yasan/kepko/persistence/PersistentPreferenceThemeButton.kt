@@ -10,8 +10,8 @@ import glass.yasan.kepko.component.Button
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.theme.ColorPalette
 import glass.yasan.kepko.persistence.internal.PreviewPersistenceManager
-import glass.yasan.kepko.icon.Icons
-import glass.yasan.kepko.string.Strings
+import glass.yasan.kepko.icons.Icons
+import glass.yasan.kepko.strings.Strings
 
 /**
  * A ready-made navigation button, with the active theme preferences shown in the description.
