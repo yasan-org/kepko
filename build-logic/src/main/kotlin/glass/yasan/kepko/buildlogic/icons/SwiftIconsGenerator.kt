@@ -25,7 +25,7 @@ internal object SwiftIconsGenerator {
             put("Resources/Assets.xcassets/Contents.json", catalogContents())
             sorted.forEach { icon ->
                 val imageset = "Resources/Assets.xcassets/ic_${icon.name}.imageset"
-                put("$imageset/Contents.json", imagesetContents(icon.name))
+                put("$imageset/Contents.json", imagesetContents(icon.name, icon.template))
                 put("$imageset/ic_${icon.name}.svg", VectorDrawableToSvg.convert(drawables.getValue(icon), icon.name))
             }
         }
@@ -38,9 +38,9 @@ internal object SwiftIconsGenerator {
         appendLine("public enum KepkoIcons {")
         icons.forEach { icon ->
             val property = swiftIdentifier(icon.propertyName)
+            val renderingMode = if (icon.template) ".renderingMode(.template)" else ""
             appendLine(
-                """    public static let $property: Image = Image("ic_${icon.name}", bundle: .module)""" +
-                    ".renderingMode(.template)",
+                """    public static let $property: Image = Image("ic_${icon.name}", bundle: .module)$renderingMode""",
             )
         }
         appendLine("}")
@@ -55,24 +55,28 @@ internal object SwiftIconsGenerator {
         }
     """.trimIndent() + "\n"
 
-    private fun imagesetContents(name: String): String = """
-        {
-          "images" : [
-            {
-              "filename" : "ic_$name.svg",
-              "idiom" : "universal"
-            }
-          ],
-          "info" : {
-            "author" : "xcode",
-            "version" : 1
-          },
-          "properties" : {
-            "preserves-vector-representation" : true,
-            "template-rendering-intent" : "template"
-          }
+    private fun imagesetContents(name: String, template: Boolean): String = buildString {
+        appendLine("{")
+        appendLine("""  "images" : [""")
+        appendLine("    {")
+        appendLine("""      "filename" : "ic_$name.svg",""")
+        appendLine("""      "idiom" : "universal"""")
+        appendLine("    }")
+        appendLine("  ],")
+        appendLine("""  "info" : {""")
+        appendLine("""    "author" : "xcode",""")
+        appendLine("""    "version" : 1""")
+        appendLine("  },")
+        appendLine("""  "properties" : {""")
+        if (template) {
+            appendLine("""    "preserves-vector-representation" : true,""")
+            appendLine("""    "template-rendering-intent" : "template"""")
+        } else {
+            appendLine("""    "preserves-vector-representation" : true""")
         }
-    """.trimIndent() + "\n"
+        appendLine("  }")
+        appendLine("}")
+    }
 
     private fun swiftIdentifier(name: String): String =
         if (name in swiftKeywords) "`$name`" else name

@@ -23,6 +23,8 @@ internal data class Icon(
     val size: Int,
     /** Checked-in drawable that is not downloaded from Material Symbols. */
     val isCustom: Boolean,
+    /** Whether native targets should render this icon as a tintable template. */
+    val template: Boolean,
 ) {
     val fileName: String get() = "ic_$name.xml"
 
@@ -64,6 +66,7 @@ internal data class Icon(
  *   weight: 400
  *   grade: 0
  *   size: 24
+ *   template: true
  * icons:
  *   - add
  *   - name: lightbulb
@@ -82,7 +85,8 @@ internal object IconManifest {
 
     private val topLevelKeys = setOf("defaults", "icons")
     private val settingKeys = setOf("style", "fill", "weight", "grade", "size")
-    private val iconKeys = settingKeys + setOf("name", "symbol", "custom")
+    private val defaultKeys = settingKeys + "template"
+    private val iconKeys = settingKeys + setOf("name", "symbol", "custom", "template")
 
     fun read(file: File): List<Icon> {
         val settings = LoadSettings.builder().setAllowDuplicateKeys(false).build()
@@ -102,11 +106,12 @@ internal object IconManifest {
             "weight" to Icon.DEFAULT_WEIGHT,
             "grade" to 0,
             "size" to 24,
+            "template" to true,
         )
         when (val declared = root["defaults"]) {
             null -> Unit
             is Map<*, *> -> declared.forEach { (key, value) ->
-                if (key !in settingKeys) fail(file, "unknown default '$key', expected one of $settingKeys")
+                if (key !in defaultKeys) fail(file, "unknown default '$key', expected one of $defaultKeys")
                 defaults[key as String] = value
             }
             else -> fail(file, "'defaults' must be a mapping")
@@ -136,6 +141,10 @@ internal object IconManifest {
         if (!namePattern.matches(name)) {
             fail(file, "$name: names must be lowercase snake_case starting with a letter")
         }
+        val template = when (val value = if (fields.containsKey("template")) fields["template"] else defaults["template"]) {
+            is Boolean -> value
+            else -> fail(file, "$name: template must be true or false")
+        }
         val isCustom = when (val value = fields["custom"]) {
             null -> false
             is Boolean -> value
@@ -153,6 +162,7 @@ internal object IconManifest {
                 grade = 0,
                 size = 24,
                 isCustom = true,
+                template = template,
             )
         }
         fun setting(key: String): Any? = if (fields.containsKey(key)) fields[key] else defaults[key]
@@ -176,7 +186,7 @@ internal object IconManifest {
         val size = (setting("size") as? Int)?.takeIf { it in Icon.SIZES }
             ?: fail(file, "$name: size must be one of ${Icon.SIZES}")
 
-        return Icon(name, symbol, style, fill, weight, grade, size, isCustom = false)
+        return Icon(name, symbol, style, fill, weight, grade, size, isCustom = false, template = template)
     }
 
     private fun fail(file: File, message: String): Nothing = throw GradleException("${file.name}: $message")

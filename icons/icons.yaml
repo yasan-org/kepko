@@ -1,6 +1,7 @@
 # Material Symbols used by Kepko (https://fonts.google.com/icons).
 # Run `./gradlew :icons:syncIcons` after editing; it downloads the drawables and regenerates
-# Icons.kt and NamedIcon.kt. Unlisted ic_*.xml drawables are deleted.
+# Icons.kt, NamedIcon.kt and the Swift package under native/swift. Unlisted ic_*.xml drawables
+# are deleted.
 # `./gradlew :icons:checkIcons` fails if the generated sources or the set of drawables are out
 # of sync (offline); add `--download` to also compare the drawable contents.
 #
@@ -13,6 +14,7 @@
 #   weight: 100 | 200 | 300 | 400 | 500 | 600 | 700
 #   grade:  -25 | 0 | 200
 #   size:   20 | 24 | 40 | 48 (optical size, also the drawable size in dp)
+#   template: true | false (tintable template on native targets; default true)
 #
 # An icon is either a symbol name (`add`), or a mapping when the Kepko name differs
 # from the symbol name or a setting is overridden:

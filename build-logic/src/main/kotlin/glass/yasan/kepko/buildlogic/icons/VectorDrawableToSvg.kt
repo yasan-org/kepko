@@ -109,15 +109,16 @@ $paths
             val stroke = path.androidColor("strokeColor")
             val fillAlpha = (fill?.second ?: 0f) * (path.androidNumber("fillAlpha") ?: 1f)
             val strokeAlpha = (stroke?.second ?: 0f) * (path.androidNumber("strokeAlpha") ?: 1f)
+            val strokeWidth = path.androidNumber("strokeWidth") ?: 0f
             if (fill != null && fillAlpha > 0f) {
                 append(""" fill="${fill.first}"""")
                 if (fillAlpha != 1f) append(""" fill-opacity="${fillAlpha.format()}"""")
-            } else if (stroke == null || strokeAlpha <= 0f) {
+            } else {
                 append(""" fill="none"""")
             }
-            if (stroke != null && strokeAlpha > 0f) {
+            if (stroke != null && strokeAlpha > 0f && strokeWidth > 0f) {
                 append(""" stroke="${stroke.first}"""")
-                append(""" stroke-width="${(path.androidNumber("strokeWidth") ?: 1f).format()}"""")
+                append(""" stroke-width="${strokeWidth.format()}"""")
                 if (strokeAlpha != 1f) append(""" stroke-opacity="${strokeAlpha.format()}"""")
             }
             if (path.androidAttr("fillType") == "evenOdd") append(""" fill-rule="evenodd"""")

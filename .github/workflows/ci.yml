@@ -12,7 +12,7 @@ permissions:
 
 jobs:
 
-  # Phase 1 (Linux + Windows, parallel)
+  # Phase 1 (Linux, macOS + Windows, parallel)
 
   detekt:
     name: Detekt
@@ -113,6 +113,18 @@ jobs:
             **/build/libs/*-jvm.jar
             detekt-rules/build/libs/*.jar
           retention-days: 30
+
+  swift-build:
+    name: Swift Build
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build Swift Package
+        run: swift build
 
   windows-package:
     name: Windows Package
