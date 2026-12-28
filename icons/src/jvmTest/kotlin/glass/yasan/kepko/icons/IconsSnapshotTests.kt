@@ -1,4 +1,4 @@
-package glass.yasan.kepko.icon
+package glass.yasan.kepko.icons
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size

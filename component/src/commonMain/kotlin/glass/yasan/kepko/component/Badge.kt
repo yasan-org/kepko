@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.color.contentColorFor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.string.Strings
+import glass.yasan.kepko.strings.Strings
 
 @Immutable
 public data class Badge(

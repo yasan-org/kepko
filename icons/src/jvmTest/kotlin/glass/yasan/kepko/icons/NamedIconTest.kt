@@ -1,4 +1,4 @@
-package glass.yasan.kepko.icon
+package glass.yasan.kepko.icons
 
 import androidx.compose.ui.graphics.painter.Painter
 import kotlin.reflect.full.memberProperties

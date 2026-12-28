@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 import glass.yasan.kepko.component.HorizontalDivider
 import glass.yasan.kepko.component.Text
 import glass.yasan.kepko.component.TextTabular
-import glass.yasan.kepko.font.Fonts
+import glass.yasan.kepko.fonts.Fonts
 import kotlinx.coroutines.delay
 
 @Suppress("LongMethod")

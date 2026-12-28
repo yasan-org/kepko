@@ -1,7 +1,7 @@
 package glass.yasan.kepko.foundation.theme
 
 import androidx.compose.runtime.Composable
-import glass.yasan.kepko.string.Strings
+import glass.yasan.kepko.strings.Strings
 
 public enum class ColorPalette(
     public val id: String,

@@ -23,7 +23,7 @@ import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.annotation.InternalKepkoApi
 import glass.yasan.kepko.foundation.border.focusBorder
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.icon.Icons
+import glass.yasan.kepko.icons.Icons
 
 @Composable
 public fun PreferenceRadioGroup(

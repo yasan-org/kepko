@@ -16,7 +16,7 @@ import glass.yasan.kepko.composeapp.generated.resources.ic_bolt
 import glass.yasan.kepko.composeapp.generated.resources.ic_eco
 import glass.yasan.kepko.composeapp.generated.resources.ic_heart_smile
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.icon.Icons
+import glass.yasan.kepko.icons.Icons
 import org.jetbrains.compose.resources.painterResource
 
 @Suppress("LongMethod")

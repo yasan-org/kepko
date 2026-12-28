@@ -3,8 +3,8 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 val artifactId = "fonts"
-val androidNamespace = "glass.yasan.kepko.font"
-val packageName = "glass.yasan.kepko.font"
+val androidNamespace = "glass.yasan.kepko.fonts"
+val packageName = "glass.yasan.kepko.fonts"
 
 plugins {
     alias(libs.plugins.jetbrains.kotlin.multiplatform)

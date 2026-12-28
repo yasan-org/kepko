@@ -14,7 +14,7 @@ import glass.yasan.kepko.component.Icon
 import glass.yasan.kepko.component.Scaffold
 import glass.yasan.kepko.component.Text
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.icon.getAllIcons
+import glass.yasan.kepko.icons.getAllIcons
 
 @Composable
 internal fun IconScreen(onBackClick: () -> Unit) {

@@ -1,4 +1,4 @@
-package glass.yasan.kepko.string
+package glass.yasan.kepko.strings
 
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource

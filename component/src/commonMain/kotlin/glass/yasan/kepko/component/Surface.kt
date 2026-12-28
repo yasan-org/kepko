@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 import glass.yasan.kepko.foundation.color.contentColorFor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.string.Strings
+import glass.yasan.kepko.strings.Strings
 import androidx.compose.material3.Surface as Material3Surface
 
 @ExperimentalKepkoApi

@@ -74,7 +74,7 @@ import glass.yasan.kepko.foundation.border.border
 import glass.yasan.kepko.foundation.color.contentColorFor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
 import glass.yasan.kepko.persistence.PersistentPreferenceThemeButton
-import glass.yasan.kepko.icon.Icons
+import glass.yasan.kepko.icons.Icons
 import glass.yasan.kepko.sample.home.exampleCheckboxText
 import glass.yasan.kepko.sample.home.exampleKeyValue
 import glass.yasan.kepko.sample.home.exampleSegmentedPicker

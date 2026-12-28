@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.takeOrElse
-import glass.yasan.kepko.icon.Icons
+import glass.yasan.kepko.icons.Icons
 import glass.yasan.kepko.foundation.border.borderStrokeFor
 import glass.yasan.kepko.foundation.border.focusBorder
 import glass.yasan.kepko.foundation.color.contentColorFor
