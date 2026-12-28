@@ -49,6 +49,9 @@ public abstract class SyncIconsTask : DefaultTask() {
     @get:Internal
     public abstract val sourceDirectory: DirectoryProperty
 
+    @get:Internal
+    public abstract val swiftDirectory: DirectoryProperty
+
     @get:Input
     public abstract val packageName: Property<String>
 
@@ -76,6 +79,7 @@ public abstract class SyncIconsTask : DefaultTask() {
         val icons = IconManifest.read(manifestFile)
         val drawables = drawableDirectory.get().asFile
         val sources = sourceDirectory.get().asFile
+        val swift = swiftDirectory.get().asFile
         val check = checkOnly.get()
         if (!check && !download.get()) {
             throw GradleException("--no-download only applies to checkIcons. syncIcons always downloads every icon.")
@@ -92,11 +96,12 @@ public abstract class SyncIconsTask : DefaultTask() {
         }
 
         val expected = linkedMapOf<File, String>()
-        if (!check || download.get()) {
-            download(icons.filterNot { it.isCustom }).forEach { (icon, xml) ->
-                expected[drawables.resolve(icon.fileName)] = xml
-            }
+        val downloaded = if (!check || download.get()) {
+            download(icons.filterNot { it.isCustom }).associate { (icon, xml) -> icon to xml }
+        } else {
+            emptyMap()
         }
+        downloaded.forEach { (icon, xml) -> expected[drawables.resolve(icon.fileName)] = xml }
         IconsSourceGenerator.generate(
             packageName.get(),
             resPackageName.get(),
@@ -107,6 +112,16 @@ public abstract class SyncIconsTask : DefaultTask() {
             expected[sources.resolve(it.relativePath)] = it.toString()
         }
 
+        val drawableContents = icons.associateWith { icon ->
+            downloaded[icon] ?: drawables.resolve(icon.fileName).takeIf { it.isFile }?.readText()?.normalizeLineEndings()
+        }
+        val swiftGenerated = drawableContents.values.none { it == null }
+        if (swiftGenerated) {
+            SwiftIconsGenerator.generate(icons, drawableContents.mapValues { it.value!! }).forEach { (path, text) ->
+                expected[swift.resolve(path)] = text
+            }
+        }
+
         val listed = icons.map { drawables.resolve(it.fileName) }.toSet()
         val missing = listed.filterNot { it.exists() || it in expected }
         val changed = expected.filter { (file, text) -> !file.exists() || file.readText().normalizeLineEndings() != text }
@@ -115,12 +130,19 @@ public abstract class SyncIconsTask : DefaultTask() {
             .orEmpty()
             .filter { it !in listed }
             .sorted()
+        val swiftAssets = swift.resolve("Resources/Assets.xcassets")
+        val managedSwiftFiles = buildList {
+            swift.resolve("KepkoIcons.generated.swift").takeIf { it.isFile }?.let(::add)
+            if (swiftAssets.isDirectory) addAll(swiftAssets.walkTopDown().filter { it.isFile })
+        }
+        val staleSwift = if (swiftGenerated) managedSwiftFiles.filter { it !in expected.keys }.sorted() else emptyList()
+        val unlisted = stale + staleSwift
         val outdated = (missing + changed).sorted()
 
         if (check) {
             outdated.forEach { logger.lifecycle("outdated: ${it.relativeTo(rootDirectory)}") }
-            stale.forEach { logger.lifecycle("unlisted: ${it.relativeTo(rootDirectory)}") }
-            if (outdated.isNotEmpty() || stale.isNotEmpty()) {
+            unlisted.forEach { logger.lifecycle("unlisted: ${it.relativeTo(rootDirectory)}") }
+            if (outdated.isNotEmpty() || unlisted.isNotEmpty()) {
                 throw GradleException("Icons are out of sync with ${manifestFile.name}. Run the syncIcons task.")
             }
         } else {
@@ -129,12 +151,21 @@ public abstract class SyncIconsTask : DefaultTask() {
                 it.writeText(expected.getValue(it))
                 logger.lifecycle("updated: ${it.relativeTo(rootDirectory)}")
             }
-            stale.forEach {
+            unlisted.forEach {
                 if (!it.delete()) throw GradleException("Could not delete ${it.relativeTo(rootDirectory)}")
+                if (it.startsWith(swift)) deleteEmptyParents(it.parentFile, swift)
                 logger.lifecycle("removed: ${it.relativeTo(rootDirectory)}")
             }
         }
-        if (outdated.isEmpty() && stale.isEmpty()) logger.lifecycle("${icons.size} icons in sync")
+        if (outdated.isEmpty() && unlisted.isEmpty()) logger.lifecycle("${icons.size} icons in sync")
+    }
+
+    private fun deleteEmptyParents(start: File?, boundary: File) {
+        var directory = start
+        while (directory != null && directory != boundary && directory.startsWith(boundary)) {
+            if (!directory.delete()) return
+            directory = directory.parentFile
+        }
     }
 
     private fun download(icons: List<Icon>): List<Pair<Icon, String>> =

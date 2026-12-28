@@ -18,6 +18,9 @@ public abstract class IconsExtension {
     /** Kotlin source root the generated sources are written to. */
     public abstract val sourceDirectory: DirectoryProperty
 
+    /** Directory of the generated Swift package target, including its `Resources` asset catalog. */
+    public abstract val swiftDirectory: DirectoryProperty
+
     /** Package of the generated sources, which is also where `Icons` and `NamedIcon` are exposed. */
     public abstract val packageName: Property<String>
 
@@ -43,6 +46,9 @@ public class IconsPlugin : Plugin<Project> {
             manifest.convention(project.layout.projectDirectory.file("icons.yaml"))
             drawableDirectory.convention(project.layout.projectDirectory.dir("src/commonMain/composeResources/drawable"))
             sourceDirectory.convention(project.layout.projectDirectory.dir("src/commonMain/kotlin"))
+            swiftDirectory.convention(
+                project.rootProject.layout.projectDirectory.dir("native/swift/KepkoResource/Sources/KepkoResource"),
+            )
             packageName.convention("glass.yasan.kepko.icons")
             resPackageName.convention(packageName)
             iconsName.convention("Icons")
@@ -54,6 +60,7 @@ public class IconsPlugin : Plugin<Project> {
             manifest.set(extension.manifest)
             drawableDirectory.set(extension.drawableDirectory)
             sourceDirectory.set(extension.sourceDirectory)
+            swiftDirectory.set(extension.swiftDirectory)
             packageName.set(extension.packageName)
             resPackageName.set(extension.resPackageName)
             iconsName.set(extension.iconsName)
@@ -63,7 +70,7 @@ public class IconsPlugin : Plugin<Project> {
         }
 
         val syncIcons = project.tasks.register<SyncIconsTask>("syncIcons") {
-            description = "Downloads the Material Symbols listed in the icon manifest and regenerates Icons and NamedIcon."
+            description = "Downloads the Material Symbols listed in the icon manifest and regenerates Icons, NamedIcon and the Swift package resources."
             configureFrom(check = false)
         }
         val checkIcons = project.tasks.register<SyncIconsTask>("checkIcons") {
