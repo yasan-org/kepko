@@ -5,6 +5,7 @@ import PackageDescription
 let package = Package(
     name: "Kepko",
     platforms: [
+        .iOS(.v15),
         .macOS(.v12),
     ],
     products: [

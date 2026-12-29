@@ -123,8 +123,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Build Swift Package
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+
+      - name: Build Swift Package (macOS)
         run: swift build
+
+      - name: Build Swift Package (iOS)
+        run: xcodebuild -scheme Kepko -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 
   windows-package:
     name: Windows Package
