@@ -12,7 +12,7 @@ permissions:
 
 jobs:
 
-  # Phase 1 (Linux + Windows, parallel)
+  # Phase 1 (Linux, macOS + Windows, parallel)
 
   detekt:
     name: Detekt
@@ -113,6 +113,26 @@ jobs:
             **/build/libs/*-jvm.jar
             detekt-rules/build/libs/*.jar
           retention-days: 30
+
+  swift-build:
+    name: Swift Build
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+
+      - name: Build Swift Package (macOS)
+        run: swift build
+
+      - name: Build Swift Package (iOS)
+        run: xcodebuild -scheme Kepko -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 
   windows-package:
     name: Windows Package
