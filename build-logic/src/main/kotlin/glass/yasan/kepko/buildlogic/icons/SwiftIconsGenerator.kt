@@ -2,8 +2,8 @@ package glass.yasan.kepko.buildlogic.icons
 
 /**
  * Generates the SwiftUI `KepkoIcons` accessors and an asset catalog with one vector imageset per
- * icon. The asset catalog and source are consumed by the `KepkoResource` Swift package at the
- * repository root.
+ * icon. The asset catalog and source are consumed by the `KepkoIcons` target in the Swift
+ * package at the repository root.
  */
 internal object SwiftIconsGenerator {
 

@@ -47,7 +47,7 @@ public class IconsPlugin : Plugin<Project> {
             drawableDirectory.convention(project.layout.projectDirectory.dir("src/commonMain/composeResources/drawable"))
             sourceDirectory.convention(project.layout.projectDirectory.dir("src/commonMain/kotlin"))
             swiftDirectory.convention(
-                project.rootProject.layout.projectDirectory.dir("native/swift/KepkoResource/Sources/KepkoResource"),
+                project.rootProject.layout.projectDirectory.dir("native/swift/KepkoIcons/Sources/KepkoIcons"),
             )
             packageName.convention("glass.yasan.kepko.icons")
             resPackageName.convention(packageName)

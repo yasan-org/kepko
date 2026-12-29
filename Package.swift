@@ -8,12 +8,12 @@ let package = Package(
         .macOS(.v12),
     ],
     products: [
-        .library(name: "KepkoResource", targets: ["KepkoResource"]),
+        .library(name: "KepkoIcons", targets: ["KepkoIcons"]),
     ],
     targets: [
         .target(
-            name: "KepkoResource",
-            path: "native/swift/KepkoResource/Sources/KepkoResource",
+            name: "KepkoIcons",
+            path: "native/swift/KepkoIcons/Sources/KepkoIcons",
             resources: [
                 .process("Resources"),
             ]
