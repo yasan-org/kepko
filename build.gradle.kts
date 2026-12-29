@@ -58,7 +58,7 @@ detekt {
 
 allprojects {
     group = "glass.yasan.kepko"
-    version = "1.9.1"
+    version = "1.9.2"
 }
 
 fun Project.configureDetekt() {
