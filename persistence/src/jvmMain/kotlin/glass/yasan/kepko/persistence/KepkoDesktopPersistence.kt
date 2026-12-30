@@ -30,11 +30,21 @@ public object KepkoDesktopPersistence {
         }
 
     /**
-     * `<home>/.kepko/<appId>/`, or `<home>/.kepko/` shared by every app that sets no [appId].
+     * Places this app's preferences directly in this directory, ignoring [appId] and the default `~/.kepko/`
+     * location. Intended for development: separate preferences per worktree, test run, or running instance.
+     *
+     * Set it before the first [PersistentKepkoTheme] is composed; a later change has no effect. When null, the
+     * location is picked from [appId] as usual.
+     */
+    @Volatile
+    public var dataDirectory: File? = null
+
+    /**
+     * `<dataDirectory>`, `<home>/.kepko/<appId>/`, or `<home>/.kepko/` shared by every app that sets no [appId].
      */
     internal fun storeFile(home: String): File {
         val root = File(home, ".kepko")
-        val directory = appId?.let { File(root, it) } ?: root
+        val directory = dataDirectory ?: appId?.let { File(root, it) } ?: root
 
         return File(directory, KepkoDataStore.FILE_NAME)
     }

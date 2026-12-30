@@ -13,8 +13,22 @@ import kotlin.test.assertNull
 internal class KepkoDesktopPersistenceTest {
 
     @AfterTest
-    fun clearAppId() {
+    fun clearOverrides() {
         KepkoDesktopPersistence.appId = null
+        KepkoDesktopPersistence.dataDirectory = null
+    }
+
+    @Test
+    fun givenADataDirectory_whenStoreFileResolved_thenUsesItInsteadOfTheHomeLocation() {
+        // Given
+        KepkoDesktopPersistence.appId = "com.example.app"
+        KepkoDesktopPersistence.dataDirectory = File("/tmp/kepko-test")
+
+        // Then
+        assertEquals(
+            File("/tmp/kepko-test/${KepkoDataStore.FILE_NAME}"),
+            KepkoDesktopPersistence.storeFile(home = "/home/me"),
+        )
     }
 
     @Test

@@ -1,5 +1,6 @@
 import java.net.URLClassLoader
 import java.util.zip.ZipFile
+import org.gradle.api.tasks.JavaExec
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
@@ -212,5 +213,16 @@ compose.desktop {
                 menuGroup = "Development"
             }
         }
+    }
+}
+
+
+// Dev runs are debug builds. A second copy in another worktree can keep its own preferences and title label:
+// ./gradlew :sample:composeApp:run -PkepkoDataDir=~/.kepko-worktrees/feature -PkepkoLabel=feature
+tasks.withType<JavaExec>().configureEach {
+    if (name == "run" || name == "hotRunJvm" || name == "hotDevJvm") {
+        args("--debug")
+        providers.gradleProperty("kepkoDataDir").orNull?.let { args("--data-dir", it) }
+        providers.gradleProperty("kepkoLabel").orNull?.let { args("--label", it) }
     }
 }
