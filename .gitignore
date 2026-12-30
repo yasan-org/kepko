@@ -19,3 +19,4 @@ captures
 .build/
 .swiftpm/
 Package.resolved
+native/rust/kepko-icons/target/

@@ -21,6 +21,9 @@ public abstract class IconsExtension {
     /** Directory of the generated Swift package target, including its `Resources` asset catalog. */
     public abstract val swiftDirectory: DirectoryProperty
 
+    /** Directory of the generated Rust crate. */
+    public abstract val rustDirectory: DirectoryProperty
+
     /** Package of the generated sources, which is also where `Icons` and `NamedIcon` are exposed. */
     public abstract val packageName: Property<String>
 
@@ -49,6 +52,9 @@ public class IconsPlugin : Plugin<Project> {
             swiftDirectory.convention(
                 project.rootProject.layout.projectDirectory.dir("native/swift/KepkoIcons/Sources/KepkoIcons"),
             )
+            rustDirectory.convention(
+                project.rootProject.layout.projectDirectory.dir("native/rust/kepko-icons"),
+            )
             packageName.convention("glass.yasan.kepko.icons")
             resPackageName.convention(packageName)
             iconsName.convention("Icons")
@@ -61,6 +67,7 @@ public class IconsPlugin : Plugin<Project> {
             drawableDirectory.set(extension.drawableDirectory)
             sourceDirectory.set(extension.sourceDirectory)
             swiftDirectory.set(extension.swiftDirectory)
+            rustDirectory.set(extension.rustDirectory)
             packageName.set(extension.packageName)
             resPackageName.set(extension.resPackageName)
             iconsName.set(extension.iconsName)
@@ -70,7 +77,7 @@ public class IconsPlugin : Plugin<Project> {
         }
 
         val syncIcons = project.tasks.register<SyncIconsTask>("syncIcons") {
-            description = "Downloads the Material Symbols listed in the icon manifest and regenerates Icons, NamedIcon and the Swift package resources."
+            description = "Downloads the Material Symbols listed in the icon manifest and regenerates Icons, NamedIcon and the Swift and Rust packages."
             configureFrom(check = false)
         }
         val checkIcons = project.tasks.register<SyncIconsTask>("checkIcons") {
