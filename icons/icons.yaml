@@ -41,6 +41,7 @@ icons:
   - attachment
   - auto_awesome
   - autorenew
+  - azm
   - bug_report
   - build
   - cached
@@ -59,12 +60,14 @@ icons:
   - content_copy
   - content_cut
   - content_paste
+  - dark_mode
   - delete
   - directory_sync
   - download
   - edit
   - error
   - experiment
+  - explore
   - extension
   - extension_off
   - favorite
@@ -94,6 +97,7 @@ icons:
   - open_in_browser
   - open_in_new
   - palette
+  - park
   - pause
   - person
   - play_arrow
@@ -108,6 +112,7 @@ icons:
   - rocket
   - rocket_launch
   - save
+  - school
   - search
   - send
   - settings
@@ -122,6 +127,7 @@ icons:
   - sync
   - sync_disabled
   - sync_problem
+  - table_lamp
   - thumb_down
   - thumb_up
   - update
@@ -131,6 +137,7 @@ icons:
   - visibility_off
   - wand_stars
   - warning
+  - work
   # Brand icons.
   - name: brand_bing
     custom: true
