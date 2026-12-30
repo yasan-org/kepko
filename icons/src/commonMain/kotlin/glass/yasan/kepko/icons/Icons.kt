@@ -34,6 +34,10 @@ public object Icons {
         @Composable
         get() = painterResource(Res.drawable.ic_autorenew)
 
+    public val azm: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_azm)
+
     public val brandBing: Painter
         @Composable
         get() = painterResource(Res.drawable.ic_brand_bing)
@@ -206,6 +210,10 @@ public object Icons {
         @Composable
         get() = painterResource(Res.drawable.ic_content_paste)
 
+    public val darkMode: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_dark_mode)
+
     public val delete: Painter
         @Composable
         get() = painterResource(Res.drawable.ic_delete)
@@ -229,6 +237,10 @@ public object Icons {
     public val experiment: Painter
         @Composable
         get() = painterResource(Res.drawable.ic_experiment)
+
+    public val explore: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_explore)
 
     public val extension: Painter
         @Composable
@@ -338,6 +350,10 @@ public object Icons {
         @Composable
         get() = painterResource(Res.drawable.ic_palette)
 
+    public val park: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_park)
+
     public val pause: Painter
         @Composable
         get() = painterResource(Res.drawable.ic_pause)
@@ -393,6 +409,10 @@ public object Icons {
     public val save: Painter
         @Composable
         get() = painterResource(Res.drawable.ic_save)
+
+    public val school: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_school)
 
     public val search: Painter
         @Composable
@@ -450,6 +470,10 @@ public object Icons {
         @Composable
         get() = painterResource(Res.drawable.ic_sync_problem)
 
+    public val tableLamp: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_table_lamp)
+
     public val thumbDown: Painter
         @Composable
         get() = painterResource(Res.drawable.ic_thumb_down)
@@ -485,4 +509,8 @@ public object Icons {
     public val warning: Painter
         @Composable
         get() = painterResource(Res.drawable.ic_warning)
+
+    public val work: Painter
+        @Composable
+        get() = painterResource(Res.drawable.ic_work)
 }
