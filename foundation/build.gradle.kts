@@ -94,6 +94,7 @@ kotlin {
 
         val jvmTest = getByName("jvmTest") {
             dependencies {
+                implementation(libs.jetbrains.compose.ui.test)
                 implementation(libs.jetbrains.kotlin.reflect)
                 implementation(libs.jetbrains.kotlin.test)
             }

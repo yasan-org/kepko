@@ -3,11 +3,11 @@ package glass.yasan.kepko.component
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import androidx.compose.material3.ButtonDefaults as Material3ButtonDefaults
 
 public object TextButtonDefaults {
-    public val ContentPadding: PaddingValues = Material3ButtonDefaults.TextButtonContentPadding
+    public val ContentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
 
     @Composable
     public fun colors(

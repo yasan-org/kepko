@@ -4,18 +4,25 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.border.borderStrokeFor
 import glass.yasan.kepko.foundation.color.contentColorFor
 import glass.yasan.kepko.foundation.color.getLayerColors
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import androidx.compose.material3.ButtonDefaults as Material3ButtonDefaults
 
 public object ButtonPrimitiveDefaults {
-    public val ContentPadding: PaddingValues = Material3ButtonDefaults.ContentPadding
+    public val ContentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 8.dp)
+
+    public val MinWidth: Dp = 58.dp
+
+    public val MinHeight: Dp = 40.dp
 
     @Composable
     public fun contentPadding(
@@ -50,6 +57,11 @@ public object ButtonPrimitiveDefaults {
 
     @Composable
     public fun border(containerColor: Color): BorderStroke? = borderStrokeFor(containerColor)
+
+    public val textStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.typography.labelLarge
 
     public val indication: Indication
         @Composable
