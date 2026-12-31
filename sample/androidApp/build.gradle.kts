@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.compose)
+    alias(libs.plugins.kontain)
 }
 
 kotlin {
@@ -55,4 +56,8 @@ dependencies {
     implementation(project(":sample:composeApp"))
     implementation(libs.androidx.activity.compose)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+kontain {
+    packages.add("glass.yasan.kepko.sample")
 }

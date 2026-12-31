@@ -478,6 +478,9 @@ jobs:
       - name: Assemble Release Sample
         run: ./gradlew :sample:androidApp:assembleRelease
 
+      - name: Check for Dead Code
+        run: ./gradlew -Pglass.yasan.kontain=true :sample:androidApp:kontainCheck
+
       - name: Test
         run: ./gradlew testDebugUnitTest
 
