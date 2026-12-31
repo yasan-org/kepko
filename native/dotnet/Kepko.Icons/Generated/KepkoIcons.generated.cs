@@ -429,7 +429,7 @@ public static class KepkoIcons
         );
         var part1 = _Transform(
             part0,
-            0.0000720001, 0, 0, 0.0000720001, 3.6264998622, 0);
+            0.0000720001, 0, 0, 0.0000720001, 3.6264996, 0);
         return part1;
     }
 
