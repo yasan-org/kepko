@@ -4,13 +4,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.LocalAbsoluteTonalElevation
+import androidx.compose.material3.LocalTonalElevationEnabled
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -28,7 +30,6 @@ import glass.yasan.kepko.foundation.color.LocalContentColor
 import glass.yasan.kepko.foundation.color.contentColorFor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
 import glass.yasan.kepko.strings.Strings
-import kotlin.math.ln
 
 @ExperimentalKepkoApi
 @Composable
@@ -73,27 +74,20 @@ public fun Surface(
 }
 
 /**
- * The tonal elevation of the enclosing surfaces added up, so that a nested [Surface] is tinted for its total
- * elevation.
- */
-private val LocalAbsoluteTonalElevation = compositionLocalOf { 0.dp }
-
-/**
  * Tints the foreground layer towards the midground layer as it rises. Other colors are left as they are.
  */
 @Composable
 private fun containerColorAtElevation(
     color: Color,
     elevation: Dp,
-): Color = if (color == KepkoTheme.colors.foreground && elevation > 0.dp) {
-    val alpha = (TONAL_ELEVATION_SLOPE * ln(elevation.value + 1) + TONAL_ELEVATION_BASE) / 100f
-    KepkoTheme.colors.midground.copy(alpha = alpha).compositeOver(color)
-} else {
-    color
+): Color {
+    val colorScheme = MaterialTheme.colorScheme
+    return if (color == colorScheme.surface && LocalTonalElevationEnabled.current) {
+        colorScheme.surfaceColorAtElevation(elevation)
+    } else {
+        color
+    }
 }
-
-private const val TONAL_ELEVATION_SLOPE = 4.5f
-private const val TONAL_ELEVATION_BASE = 2f
 
 @ExperimentalKepkoApi
 @Composable

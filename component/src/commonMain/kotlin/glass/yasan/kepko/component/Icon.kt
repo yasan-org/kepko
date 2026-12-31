@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.paint
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
@@ -19,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.color.LocalContentColor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
 import glass.yasan.kepko.icons.Icons
@@ -45,11 +47,22 @@ public fun Icon(
 
     Box(
         modifier = modifier
-            .size(size)
+            .then(iconSizeModifier(size = size, painter = painter))
             .toolingGraphicsLayer()
             .paint(painter = painter, colorFilter = colorFilter, contentScale = ContentScale.Fit)
             .then(semantics),
     )
+}
+
+private fun iconSizeModifier(size: Dp, painter: Painter): Modifier {
+    val intrinsicSize = painter.intrinsicSize
+    val hasNoIntrinsicSize = intrinsicSize == Size.Unspecified ||
+        (intrinsicSize.width.isInfinite() && intrinsicSize.height.isInfinite())
+    return when {
+        size != Dp.Unspecified -> Modifier.size(size)
+        hasNoIntrinsicSize -> Modifier.size(24.dp)
+        else -> Modifier
+    }
 }
 
 @Composable

@@ -4,21 +4,18 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import glass.yasan.kepko.foundation.border.borderStrokeFor
 import glass.yasan.kepko.foundation.color.contentColorFor
 import glass.yasan.kepko.foundation.color.getLayerColors
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import glass.yasan.kepko.fonts.Fonts
 
 public object ButtonPrimitiveDefaults {
     public val ContentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 8.dp)
@@ -63,17 +60,8 @@ public object ButtonPrimitiveDefaults {
 
     public val textStyle: TextStyle
         @Composable
-        get() = TextStyle(
-            fontFamily = Fonts.rubikFontFamily(),
-            fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-            letterSpacing = 0.1.sp,
-            lineHeightStyle = LineHeightStyle(
-                alignment = LineHeightStyle.Alignment.Center,
-                trim = LineHeightStyle.Trim.None,
-            ),
-        )
+        @ReadOnlyComposable
+        get() = MaterialTheme.typography.labelLarge
 
     public val indication: Indication
         @Composable
