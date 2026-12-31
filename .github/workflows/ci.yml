@@ -17,6 +17,18 @@ concurrency:
 
 jobs:
 
+  lint:
+    name: Lint
+    if: github.event_name == 'pull_request'
+    # GitHub also takes "$/" here, but actionlint does not know it yet.
+    uses: ./.github/workflows/lint.yml # zizmor: ignore[self-repository]
+
+  linux-packages:
+    name: Linux Packages
+    if: github.event_name == 'pull_request'
+    # GitHub also takes "$/" here, but actionlint does not know it yet.
+    uses: ./.github/workflows/linux-packages.yml # zizmor: ignore[self-repository]
+
   changes:
     name: Changed Paths
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
@@ -73,6 +85,39 @@ jobs:
             echo "rust=$(match "${rust}")"
             echo "dotnet=$(match "${dotnet}")"
           } >> "$GITHUB_OUTPUT"
+
+  # Single required check for branch protection and auto-merge.
+  required:
+    name: Required Checks
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    needs:
+      - changes
+      - lint
+      - linux-packages
+      - detekt
+      - jvm-build
+      - swift-build
+      - rust-build
+      - dotnet-build
+      - windows-package
+      - release-smoke-test
+      - android-build
+      - android-lint
+      - js-build
+      - wasm-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Job Results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          if jq -e 'to_entries | any(.value.result == "failure" or .value.result == "cancelled")' >/dev/null <<<"${NEEDS}"; then
+            echo "${NEEDS}" >&2
+            echo "One or more required jobs failed or were cancelled." >&2
+            exit 1
+          fi
+          echo "${NEEDS}"
 
   # Phase 1 (Linux, macOS + Windows, parallel)
 
