@@ -130,7 +130,7 @@ public fun AlertDialog(
                 title?.let {
                     DialogSlot(
                         color = colors.titleContentColor,
-                        textStyle = ComponentTypography.headlineSmall,
+                        textStyle = KepkoTheme.typography.headlineSmall,
                         modifier = Modifier.align(if (icon == null) Alignment.Start else Alignment.CenterHorizontally),
                     ) {
                         Box(modifier = Modifier.padding(bottom = DialogSlotSpacing)) { it() }
@@ -139,7 +139,7 @@ public fun AlertDialog(
                 text?.let {
                     DialogSlot(
                         color = colors.textContentColor,
-                        textStyle = ComponentTypography.bodyMedium,
+                        textStyle = KepkoTheme.typography.bodyMedium,
                         modifier = Modifier.weight(weight = 1f, fill = false).align(Alignment.Start),
                     ) {
                         Box(modifier = Modifier.padding(bottom = DialogPadding)) { it() }
@@ -147,7 +147,7 @@ public fun AlertDialog(
                 }
                 DialogSlot(
                     color = LocalContentColor.current,
-                    textStyle = ComponentTypography.labelLarge,
+                    textStyle = KepkoTheme.typography.labelLarge,
                     modifier = Modifier.align(Alignment.End),
                 ) {
                     DialogButtons(confirmButton = confirmButton, dismissButton = dismissButton)

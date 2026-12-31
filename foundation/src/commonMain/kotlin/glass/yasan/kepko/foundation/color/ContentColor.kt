@@ -3,18 +3,17 @@ package glass.yasan.kepko.foundation.color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import glass.yasan.kepko.foundation.theme.KepkoTheme
-import androidx.compose.material3.LocalContentColor as Material3LocalContentColor
 
 /**
  * The preferred color for content such as text and icons at this point of the composition.
  *
  * Containers provide it for their content, and [KepkoTheme] provides the root value.
  */
-public val LocalContentColor: ProvidableCompositionLocal<Color>
-    get() = Material3LocalContentColor
+public val LocalContentColor: ProvidableCompositionLocal<Color> = compositionLocalOf { Color.Black }
 
 @Composable
 public fun ProvideLocalContentColor(
