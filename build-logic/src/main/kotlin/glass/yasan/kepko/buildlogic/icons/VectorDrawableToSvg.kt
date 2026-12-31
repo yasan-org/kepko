@@ -9,10 +9,13 @@ import javax.xml.parsers.DocumentBuilderFactory
 /**
  * Converts the subset of Android vector drawables used by Kepko icons into SVG so the same
  * checked-in paths can feed targets that consume SVG (currently SwiftUI asset catalogs).
+ * Every generated SVG has a 24x24 size; drawables whose intrinsic dimensions have a different
+ * aspect ratio keep it through SVG's default `preserveAspectRatio` letterboxing.
  */
 internal object VectorDrawableToSvg {
 
     private const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
+    private const val SVG_SIZE = 24
 
     fun convert(xml: String, name: String): String {
         val factory = DocumentBuilderFactory.newInstance().apply {
@@ -24,14 +27,12 @@ internal object VectorDrawableToSvg {
 
         val viewportWidth = root.androidNumber("viewportWidth") ?: error("$name: missing viewportWidth")
         val viewportHeight = root.androidNumber("viewportHeight") ?: error("$name: missing viewportHeight")
-        val width = root.androidAttr("width")?.removeSuffix("dp") ?: viewportWidth.format()
-        val height = root.androidAttr("height")?.removeSuffix("dp") ?: viewportHeight.format()
 
         val context = Context()
         val body = renderChildren(root, context, "  ")
 
         return buildString {
-            appendLine("""<svg xmlns="http://www.w3.org/2000/svg" width="$width" height="$height" """)
+            appendLine("""<svg xmlns="http://www.w3.org/2000/svg" width="$SVG_SIZE" height="$SVG_SIZE" """)
             appendLine("""     viewBox="0 0 ${viewportWidth.format()} ${viewportHeight.format()}">""")
             if (context.defs.isNotEmpty()) {
                 appendLine("  <defs>")
