@@ -200,7 +200,7 @@ public abstract class SyncIconsTask : DefaultTask() {
         val lock = rust.resolve("Cargo.lock")
         if (!lock.isFile) return
         val lockVersion = Regex("""(?m)^name = "kepko-icons"$\n^version = "([^"]+)"$""")
-            .find(lock.readText())
+            .find(lock.readText().normalizeLineEndings())
             ?.groupValues
             ?.get(1)
         if (lockVersion != expected) {
