@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.isContainer
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -63,7 +63,10 @@ public fun Surface(
                 .then(if (border != null) Modifier.border(border, shape) else Modifier)
                 .background(color = containerColor, shape = shape)
                 .clip(shape)
-                .semantics(mergeDescendants = false) { isTraversalGroup = true }
+                .semantics(mergeDescendants = false) {
+                    @Suppress("DEPRECATION")
+                    isContainer = true
+                }
                 // Keeps clicks on the surface from reaching whatever is behind it.
                 .pointerInput(Unit) {},
             propagateMinConstraints = true,

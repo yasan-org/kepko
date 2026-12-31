@@ -29,7 +29,7 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize as Materi
  *
  * Provide `0.dp` or [Dp.Unspecified] to switch the reservation off.
  */
-public val LocalMinimumInteractiveComponentSize: ProvidableCompositionLocal<Dp>
+internal val LocalMinimumInteractiveComponentSize: ProvidableCompositionLocal<Dp>
     get() = Material3LocalMinimumInteractiveComponentSize
 
 @Composable
@@ -49,8 +49,8 @@ public fun ProvideLocalMinimumInteractiveComponentSize(
 }
 
 /**
- * Reserves at least [LocalMinimumInteractiveComponentSize] in each dimension, and centers the element in that space
- * when it measures smaller.
+ * Reserves at least the configured minimum interactive component size in each dimension, and centers the element in
+ * that space when it measures smaller.
  *
  * Apply it before any size modifier of the element itself, so that only the reserved space grows.
  */
@@ -85,12 +85,13 @@ private class MinimumInteractiveComponentSizeNode :
         constraints: Constraints,
     ): MeasureResult {
         val size = currentValueOf(LocalMinimumInteractiveComponentSize)
-        val minimum = if (isAttached && size.isSpecified && size > 0.dp) size.roundToPx() else 0
+        val minimumEnabled = isAttached && size.isSpecified && size > 0.dp
+        val minimum = if (minimumEnabled) size.roundToPx() else 0
         val placeable = measurable.measure(constraints)
         val width = maxOf(placeable.width, minimum)
         val height = maxOf(placeable.height, minimum)
 
-        if (minimum > 0) {
+        if (minimumEnabled) {
             updateAlignmentLines(minimum, placeable)
         } else {
             alignmentLinesCache?.clear()
