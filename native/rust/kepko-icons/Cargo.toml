@@ -5,7 +5,10 @@ edition = "2021"
 description = "Kepko icons generated from the Kepko icon manifest"
 license = "Apache-2.0"
 repository = "https://github.com/yasan-org/kepko"
-include = ["src/lib.rs", "resources/*.svg"]
+readme = "README.md"
+keywords = ["icons", "svg", "kepko", "design-system"]
+categories = ["gui", "graphics"]
+include = ["src/lib.rs", "resources/*.svg", "README.md", "LICENSE", "NOTICE"]
 
 [lib]
 name = "kepko_icons"

@@ -158,6 +158,14 @@ jobs:
       - name: Test Rust Package
         run: cargo test --locked --manifest-path native/rust/kepko-icons/Cargo.toml
 
+      - name: Check Rust Package Legal Files
+        run: |
+          cmp LICENSE native/rust/kepko-icons/LICENSE
+          cmp NOTICE native/rust/kepko-icons/NOTICE
+
+      - name: Package Rust Crate
+        run: cargo package --locked --manifest-path native/rust/kepko-icons/Cargo.toml
+
   dotnet-build:
     name: .NET Build
     runs-on: windows-latest
