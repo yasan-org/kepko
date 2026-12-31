@@ -22,11 +22,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: x86_64
-            runner: ubuntu-latest
-          - arch: arm64
-            runner: ubuntu-26.04-arm
+        # Pull requests only validate x86_64; arm64 is exercised by manual runs.
+        include: >-
+          ${{
+            fromJSON(
+              github.event_name == 'pull_request'
+                && '[{"arch":"x86_64","runner":"ubuntu-latest"}]'
+                || '[{"arch":"x86_64","runner":"ubuntu-latest"},{"arch":"arm64","runner":"ubuntu-26.04-arm"}]'
+            )
+          }}
     env:
       NAME: kepko-sample-linux-${{ matrix.arch }}
     steps:
