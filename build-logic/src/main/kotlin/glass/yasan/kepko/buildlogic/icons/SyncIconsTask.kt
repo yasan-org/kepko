@@ -57,6 +57,9 @@ public abstract class SyncIconsTask : DefaultTask() {
     public abstract val rustDirectory: DirectoryProperty
 
     @get:Input
+    public abstract val projectVersion: Property<String>
+
+    @get:Input
     public abstract val packageName: Property<String>
 
     @get:Input
@@ -86,6 +89,7 @@ public abstract class SyncIconsTask : DefaultTask() {
         val swift = swiftDirectory.get().asFile
         val rust = rustDirectory.get().asFile
         val check = checkOnly.get()
+        validateRustVersion(rust)
         if (!check && !download.get()) {
             throw GradleException("--no-download only applies to checkIcons. syncIcons always downloads every icon.")
         }
@@ -177,6 +181,34 @@ public abstract class SyncIconsTask : DefaultTask() {
             }
         }
         if (outdated.isEmpty() && unlisted.isEmpty()) logger.lifecycle("${icons.size} icons in sync")
+    }
+
+    private fun validateRustVersion(rust: File) {
+        val manifest = rust.resolve("Cargo.toml")
+        if (!manifest.isFile) return
+        val expected = projectVersion.get()
+        val manifestVersion = Regex("""(?m)^version\s*=\s*"([^"]+)"\s*$""")
+            .find(manifest.readText())
+            ?.groupValues
+            ?.get(1)
+        if (manifestVersion != expected) {
+            throw GradleException(
+                "${manifest.relativeTo(rootDirectory)} version '${manifestVersion ?: "missing"}' " +
+                    "does not match the Gradle project version '$expected'.",
+            )
+        }
+        val lock = rust.resolve("Cargo.lock")
+        if (!lock.isFile) return
+        val lockVersion = Regex("""(?m)^name = "kepko-icons"$\n^version = "([^"]+)"$""")
+            .find(lock.readText())
+            ?.groupValues
+            ?.get(1)
+        if (lockVersion != expected) {
+            throw GradleException(
+                "${lock.relativeTo(rootDirectory)} kepko-icons version '${lockVersion ?: "missing"}' " +
+                    "does not match the Gradle project version '$expected'.",
+            )
+        }
     }
 
     private fun deleteEmptyParents(start: File?, boundary: File) {

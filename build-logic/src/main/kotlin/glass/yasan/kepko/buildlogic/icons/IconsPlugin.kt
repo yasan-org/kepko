@@ -24,6 +24,9 @@ public abstract class IconsExtension {
     /** Directory of the generated Rust crate. */
     public abstract val rustDirectory: DirectoryProperty
 
+    /** Version shared with the Gradle project and the generated Rust crate manifest. */
+    public abstract val projectVersion: Property<String>
+
     /** Package of the generated sources, which is also where `Icons` and `NamedIcon` are exposed. */
     public abstract val packageName: Property<String>
 
@@ -55,6 +58,7 @@ public class IconsPlugin : Plugin<Project> {
             rustDirectory.convention(
                 project.rootProject.layout.projectDirectory.dir("native/rust/kepko-icons"),
             )
+            projectVersion.convention(project.provider { project.version.toString() })
             packageName.convention("glass.yasan.kepko.icons")
             resPackageName.convention(packageName)
             iconsName.convention("Icons")
@@ -68,6 +72,7 @@ public class IconsPlugin : Plugin<Project> {
             sourceDirectory.set(extension.sourceDirectory)
             swiftDirectory.set(extension.swiftDirectory)
             rustDirectory.set(extension.rustDirectory)
+            projectVersion.set(extension.projectVersion)
             packageName.set(extension.packageName)
             resPackageName.set(extension.resPackageName)
             iconsName.set(extension.iconsName)
