@@ -1342,15 +1342,20 @@ public static class KepkoIcons
         return combined;
     }
 
-    private static Geometry _Stroke(Geometry geometry, double width)
+    private static Geometry _Stroke(
+        Geometry geometry,
+        double width,
+        PenLineCap lineCap,
+        PenLineJoin lineJoin,
+        double miterLimit)
     {
         var pen = new Pen(Brushes.Black, width)
         {
-            StartLineCap = PenLineCap.Flat,
-            EndLineCap = PenLineCap.Flat,
-            DashCap = PenLineCap.Flat,
-            LineJoin = PenLineJoin.Miter,
-            MiterLimit = 4d,
+            StartLineCap = lineCap,
+            EndLineCap = lineCap,
+            DashCap = lineCap,
+            LineJoin = lineJoin,
+            MiterLimit = miterLimit,
         };
         pen.Freeze();
         var widened = geometry.GetWidenedPathGeometry(pen);

@@ -147,15 +147,20 @@ internal object DotnetIconsGenerator {
         |        return combined;
         |    }
         |
-        |    private static Geometry _Stroke(Geometry geometry, double width)
+        |    private static Geometry _Stroke(
+        |        Geometry geometry,
+        |        double width,
+        |        PenLineCap lineCap,
+        |        PenLineJoin lineJoin,
+        |        double miterLimit)
         |    {
         |        var pen = new Pen(Brushes.Black, width)
         |        {
-        |            StartLineCap = PenLineCap.Flat,
-        |            EndLineCap = PenLineCap.Flat,
-        |            DashCap = PenLineCap.Flat,
-        |            LineJoin = PenLineJoin.Miter,
-        |            MiterLimit = 4d,
+        |            StartLineCap = lineCap,
+        |            EndLineCap = lineCap,
+        |            DashCap = lineCap,
+        |            LineJoin = lineJoin,
+        |            MiterLimit = miterLimit,
         |        };
         |        pen.Freeze();
         |        var widened = geometry.GetWidenedPathGeometry(pen);
@@ -215,72 +220,90 @@ internal object DotnetIconsGenerator {
         private var counter = 0
 
         fun renderIcon(root: Element, iconName: String): String {
+            validateRootAlpha(root, iconName)
             var content = renderChildren(root, iconName)
-            content = applyClips(content, root, iconName)
             transform(content, viewportTransform(root, iconName))?.let { content = it }
             return content
         }
 
         private fun renderChildren(parent: Element, iconName: String): String {
-            val expressions = parent.childElements()
-                .filter { it.localName != "clip-path" }
-                .map { child ->
-                    when (child.localName) {
-                        "path" -> renderPath(child, iconName)
-                        "group" -> renderGroup(child, iconName)
-                        else -> error("$iconName: unsupported vector element <${child.localName}>")
-                    }
+            val segments = mutableListOf<String>()
+            var activeClip: String? = null
+            var segmentExpressions = mutableListOf<String>()
+
+            fun flushSegment() {
+                if (segmentExpressions.isEmpty()) return
+                var content = combine(segmentExpressions)
+                activeClip?.let { clip ->
+                    val clipped = nextName()
+                    body.append("        var ").append(clipped).append(" = _Clip(").append(content)
+                        .append(", ").append(clip).append(");\n")
+                    content = clipped
                 }
-                .filterNotNull()
-            return combine(expressions)
+                segments += content
+                segmentExpressions = mutableListOf()
+            }
+
+            parent.childElements().forEach { child ->
+                when (child.localName) {
+                    "clip-path" -> {
+                        flushSegment()
+                        val clip = clipPathExpression(child, iconName)
+                        activeClip = if (activeClip == null) {
+                            clip
+                        } else {
+                            val clipped = nextName()
+                            body.append("        var ").append(clipped).append(" = _Clip(").append(activeClip)
+                                .append(", ").append(clip).append(");\n")
+                            clipped
+                        }
+                    }
+                    "path" -> renderPath(child, iconName)?.let { segmentExpressions += it }
+                    "group" -> segmentExpressions += renderGroup(child, iconName)
+                    else -> error("$iconName: unsupported vector element <${child.localName}>")
+                }
+            }
+            flushSegment()
+            return combine(segments)
+        }
+
+        private fun clipPathExpression(clip: Element, iconName: String): String {
+            val data = clip.androidAttr("pathData") ?: error("$iconName: clip-path without pathData")
+            val evenOdd = clip.androidAttr("fillType") == "evenOdd"
+            return "_ParsePath(\"${escapeCsharp(data)}\", evenOdd: $evenOdd)"
         }
 
         private fun renderGroup(group: Element, iconName: String): String {
             var content = renderChildren(group, iconName)
-            content = applyClips(content, group, iconName)
             transform(content, groupTransform(group))?.let { content = it }
             return content
-        }
-
-        private fun applyClips(content: String, parent: Element, iconName: String): String {
-            val clips = parent.childElements().filter { it.localName == "clip-path" }
-            if (clips.isEmpty()) return content
-            val clipExpressions = clips.map { clip ->
-                val data = clip.androidAttr("pathData") ?: error("$iconName: clip-path without pathData")
-                val evenOdd = clip.androidAttr("fillType") == "evenOdd"
-                "_ParsePath(\"${escapeCsharp(data)}\", evenOdd: $evenOdd)"
-            }
-            val clip = combine(clipExpressions)
-            val clipped = nextName()
-            body.append("        var ").append(clipped).append(" = _Clip(").append(content)
-                .append(", ").append(clip).append(");\n")
-            return clipped
         }
 
         private fun renderPath(path: Element, iconName: String): String? {
             val data = path.androidAttr("pathData") ?: error("$iconName: path without pathData")
             val evenOdd = path.androidAttr("fillType") == "evenOdd"
             val hasFill = path.androidMonochromeColor("fillColor", "fillAlpha", iconName) == true
-            val strokeWidth = path.androidNumber("strokeWidth") ?: 0.0
+            val strokeWidth = path.androidNumberStrict("strokeWidth", iconName) ?: 0.0
             val hasStroke = path.androidMonochromeColor("strokeColor", "strokeAlpha", iconName) == true &&
                 strokeWidth > 0.0
             if (!hasFill && !hasStroke) return null
 
             val pathExpression = "_ParsePath(\"${escapeCsharp(data)}\", evenOdd: $evenOdd)"
+            val strokeArguments = if (hasStroke) strokeArguments(path, strokeWidth, iconName) else ""
             return when {
                 hasFill && hasStroke -> {
                     val pathName = nextName()
                     body.append("        var ").append(pathName).append(" = ").append(pathExpression).append(";\n")
                     val strokeName = nextName()
                     body.append("        var ").append(strokeName).append(" = _Stroke(").append(pathName)
-                        .append(", ").append(strokeWidth.format()).append(");\n")
+                        .append(strokeArguments).append(");\n")
                     val unionName = nextName()
                     body.append("        var ").append(unionName).append(" = _Union(").append(pathName)
                         .append(", ").append(strokeName).append(");\n")
                     unionName
                 }
                 hasFill -> pathExpression
-                else -> "_Stroke($pathExpression, ${strokeWidth.format()})"
+                else -> "_Stroke($pathExpression$strokeArguments)"
             }
         }
 
@@ -317,6 +340,33 @@ internal object DotnetIconsGenerator {
         }
 
         private fun nextName(): String = "part${counter++}"
+    }
+
+    private fun validateRootAlpha(root: Element, iconName: String) {
+        val alpha = root.androidNumberStrict("alpha", iconName) ?: return
+        if (alpha != 1.0) {
+            error("$iconName: root alpha '$alpha' is not supported by the tintable .NET package")
+        }
+    }
+
+    private fun strokeArguments(path: Element, width: Double, iconName: String): String {
+        val lineCap = when (val value = path.androidAttr("strokeLineCap")) {
+            null, "butt" -> "PenLineCap.Flat"
+            "round" -> "PenLineCap.Round"
+            "square" -> "PenLineCap.Square"
+            else -> error("$iconName: unsupported strokeLineCap '$value'")
+        }
+        val lineJoin = when (val value = path.androidAttr("strokeLineJoin")) {
+            null, "miter" -> "PenLineJoin.Miter"
+            "round" -> "PenLineJoin.Round"
+            "bevel" -> "PenLineJoin.Bevel"
+            else -> error("$iconName: unsupported strokeLineJoin '$value'")
+        }
+        val miterLimit = path.androidNumberStrict("strokeMiterLimit", iconName) ?: 4.0
+        if (miterLimit < 1.0) {
+            error("$iconName: strokeMiterLimit must be at least 1, got $miterLimit")
+        }
+        return ", ${width.format()}, $lineCap, $lineJoin, ${miterLimit.format()}"
     }
 
     private fun groupTransform(group: Element): Affine {
@@ -377,6 +427,11 @@ internal object DotnetIconsGenerator {
 
     private fun Element.androidNumber(name: String): Double? = androidAttr(name)?.toDoubleOrNull()
 
+    private fun Element.androidNumberStrict(name: String, iconName: String): Double? {
+        val value = androidAttr(name) ?: return null
+        return value.toDoubleOrNull() ?: error("$iconName: invalid $name '$value'")
+    }
+
     private fun Element.androidDimension(name: String): Double? =
         androidAttr(name)?.removeSuffix("dp")?.trim()?.toDoubleOrNull()
 
@@ -394,7 +449,7 @@ internal object DotnetIconsGenerator {
         }
         if (!valid) error("$iconName: unsupported $colorAttr '$value'")
         val colorAlpha = (if (hex.length == 8) hex.substring(0, 2) else "ff").toInt(16) / 255.0
-        val alphaAttrNumber = androidNumber(alphaAttr) ?: 1.0
+        val alphaAttrNumber = androidNumberStrict(alphaAttr, iconName) ?: 1.0
         val alpha = colorAlpha * alphaAttrNumber
         if (alpha <= 0.0) return false
         if (alpha != 1.0) {
