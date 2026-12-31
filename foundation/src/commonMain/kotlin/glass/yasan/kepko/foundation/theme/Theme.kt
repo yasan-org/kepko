@@ -14,7 +14,7 @@ import glass.yasan.kepko.foundation.color.LocalColors
 import glass.yasan.kepko.foundation.color.LocalContentColor
 import glass.yasan.kepko.foundation.dimension.Dimensions
 import glass.yasan.kepko.foundation.dimension.LocalDimensions
-import glass.yasan.kepko.foundation.indication.Ripple
+import glass.yasan.kepko.foundation.indication.ripple
 import glass.yasan.kepko.foundation.shape.LocalShapes
 import glass.yasan.kepko.foundation.shape.Shapes
 import glass.yasan.kepko.foundation.typography.rubikTypography
@@ -69,7 +69,7 @@ public fun KepkoTheme(
             LocalDimensions provides dimensions,
             LocalShapes provides shapes,
             LocalContentColor provides colors.content,
-            LocalIndication provides Ripple,
+            LocalIndication provides ripple(),
             content = content,
         )
     }
