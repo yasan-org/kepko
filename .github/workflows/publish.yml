@@ -91,9 +91,11 @@ jobs:
             --username "$NUGET_USERNAME" \
             --password "$GITHUB_TOKEN" \
             --store-password-in-clear-text
-          dotnet nuget push "native/dotnet/Kepko.Icons/bin/Release/*.nupkg" \
-            --source github \
-            --skip-duplicate
+          for package in native/dotnet/Kepko.Icons/bin/Release/*.nupkg; do
+            dotnet nuget push "$package" \
+              --source github \
+              --skip-duplicate
+          done
 
   sample-macos:
     name: Sample App (macOS)
