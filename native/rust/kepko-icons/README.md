@@ -28,5 +28,4 @@ for icon in ICONS {
 ```
 
 `ICONS` is sorted by name. An icon's `template` flag is `true` when it should be rendered as a
-tintable template. All SVGs use a 24x24 viewport except `brand_google_maps`, which uses
-17x24.362572.
+tintable template. Every SVG is 24x24.
