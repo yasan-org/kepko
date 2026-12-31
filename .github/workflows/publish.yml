@@ -97,6 +97,69 @@ jobs:
               --skip-duplicate
           done
 
+  publish-rust:
+    name: Publish Rust Crate
+    needs: publish
+    runs-on: ubuntu-latest
+    # Must match the trusted publisher configured on crates.io.
+    environment: crates-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+        with:
+          toolchain: stable
+
+      - name: Verify Cargo Version Matches Release
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(sed -nE 's/^version = "([^"]+)"$/\1/p' native/rust/kepko-icons/Cargo.toml | head -n 1)"
+          if [[ "$version" != "$TAG" ]]; then
+            echo "Cargo version '$version' does not match release tag '$TAG'." >&2
+            exit 1
+          fi
+
+      - name: Check Whether Crate Version Is Published
+        id: published
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          status="$(curl -sS -o /dev/null -w '%{http_code}' \
+            -A 'yasan-org/kepko release workflow' \
+            "https://crates.io/api/v1/crates/kepko-icons/${TAG}")"
+          case "$status" in
+            200)
+              echo "published=true" >> "$GITHUB_OUTPUT"
+              echo "kepko-icons ${TAG} is already published on crates.io; skipping."
+              ;;
+            404)
+              echo "published=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "crates.io returned HTTP ${status} while checking kepko-icons ${TAG}." >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Authenticate with crates.io
+        if: steps.published.outputs.published == 'false'
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish to crates.io
+        if: steps.published.outputs.published == 'false'
+        run: cargo publish --locked --manifest-path native/rust/kepko-icons/Cargo.toml
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
   sample-macos:
     name: Sample App (macOS)
     needs: publish
