@@ -4,10 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.theme.KepkoTheme
 import glass.yasan.kepko.icons.Icons
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun PreferenceRadioGroupPicker(
     title: String,
@@ -28,7 +23,7 @@ public fun PreferenceRadioGroupPicker(
     onSelectId: (String) -> Unit,
     leadingIcon: Painter,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
+    sheetState: SheetState = rememberModalBottomSheetState(),
     description: String? = null,
     badge: Badge? = null,
     enabled: Boolean = true,
@@ -56,7 +51,6 @@ public fun PreferenceRadioGroupPicker(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun PreferenceRadioGroupPicker(
     title: String,
@@ -64,7 +58,7 @@ public fun PreferenceRadioGroupPicker(
     items: List<PreferenceRadioGroupItem>,
     onSelectId: (String) -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
+    sheetState: SheetState = rememberModalBottomSheetState(),
     description: String? = null,
     badge: Badge? = null,
     enabled: Boolean = true,
@@ -86,7 +80,6 @@ public fun PreferenceRadioGroupPicker(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PreferenceRadioGroupPickerContent(
     title: String,
@@ -94,7 +87,7 @@ private fun PreferenceRadioGroupPickerContent(
     items: List<PreferenceRadioGroupItem>,
     onSelectId: (String) -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
+    sheetState: SheetState = rememberModalBottomSheetState(),
     description: String? = null,
     badge: Badge? = null,
     enabled: Boolean = true,
@@ -201,7 +194,6 @@ internal fun PreferenceRadioGroupPickerDisabledParitySolarizedDarkPreview() {
  * A disabled [PreferenceRadioGroupPicker] next to a disabled [PreferenceContainer], so the two
  * disabled treatments can be compared side by side.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DisabledParityPreviewContent() {
     val items = listOf(
@@ -258,7 +250,6 @@ private fun DisabledParityPreviewContent() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PreviewContent() {
     val items = listOf(

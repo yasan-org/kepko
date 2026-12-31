@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -569,7 +568,6 @@ private fun LazyListScope.examplePreferenceRadioGroup() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 private fun LazyListScope.examplePreferenceRadioGroupPicker() {
     item { HorizontalDivider() }
@@ -665,7 +663,6 @@ private fun LazyListScope.examplePreferenceRadioGroupPicker() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongMethod")
 private fun LazyListScope.examplePreferenceRadioGroupPickerChip() {
     item { HorizontalDivider() }

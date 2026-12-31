@@ -4,8 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.view.Window
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
@@ -13,7 +11,6 @@ import androidx.core.view.WindowCompat
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
 
 @ExperimentalKepkoApi
-@ExperimentalMaterial3Api
 @Composable
 public actual fun hostSystemBarsModalBottomSheetProperties(
     shouldDismissOnBackPress: Boolean,
