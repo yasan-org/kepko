@@ -21,12 +21,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.icons.Icons
 import glass.yasan.kepko.foundation.annotation.ExperimentalKepkoApi
-import glass.yasan.kepko.foundation.color.ProvideLocalContentColor
 import glass.yasan.kepko.foundation.theme.KepkoTheme
 import glass.yasan.kepko.foundation.typography.LocalTextStyle
-import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.OutlinedTextField as Material3OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults as Material3OutlinedTextFieldDefaults
 
 @ExperimentalKepkoApi
 @Composable
@@ -53,40 +49,28 @@ public fun OutlinedTextField(
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
     interactionSource: MutableInteractionSource? = null,
 ) {
-    val contentColor = if (enabled) KepkoTheme.colors.content else KepkoTheme.colors.contentDisabled
-
-    ProvideLocalContentColor(color = contentColor) {
-        Material3OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier,
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = textStyle,
-            isError = isError,
-            label = label?.let {
-                {
-                    Text(
-                        text = it,
-                        fontWeight = Medium,
-                    )
-                }
-            },
+    TextFieldImpl(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        state = TextFieldStatus(enabled = enabled, readOnly = readOnly, isError = isError),
+        decorations = TextFieldDecorations(
+            label = label,
             placeholder = placeholder,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             prefix = prefix,
             suffix = suffix,
-            singleLine = singleLine,
-            maxLines = maxLines,
-            minLines = minLines,
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            shape = shape,
-            interactionSource = interactionSource,
-            colors = colors,
-        )
-    }
+        ),
+        lines = TextFieldLines(singleLine = singleLine, maxLines = maxLines, minLines = minLines),
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        textStyle = textStyle,
+        shape = shape,
+        colors = colors,
+        interactionSource = interactionSource,
+        outlined = true,
+    )
 }
 
 @ExperimentalKepkoApi
@@ -113,39 +97,29 @@ public fun OutlinedTextField(
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
     interactionSource: MutableInteractionSource? = null,
 ) {
-    val contentColor = if (enabled) KepkoTheme.colors.content else KepkoTheme.colors.contentDisabled
-
-    ProvideLocalContentColor(color = contentColor) {
-        Material3OutlinedTextField(
-            state = state,
-            modifier = modifier,
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = textStyle,
-            isError = isError,
-            label = label?.let {
-                {
-                    Text(
-                        text = it,
-                        fontWeight = Medium,
-                    )
-                }
-            },
+    TextFieldImpl(
+        state = state,
+        modifier = modifier,
+        stateStatus = TextFieldStatus(enabled = enabled, readOnly = readOnly, isError = isError),
+        decorations = TextFieldDecorations(
+            label = label,
             placeholder = placeholder,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             prefix = prefix,
             suffix = suffix,
-            inputTransformation = inputTransformation,
-            outputTransformation = outputTransformation,
-            keyboardOptions = keyboardOptions,
-            onKeyboardAction = onKeyboardAction,
-            lineLimits = lineLimits,
-            shape = shape,
-            interactionSource = interactionSource,
-            colors = colors,
-        )
-    }
+        ),
+        inputTransformation = inputTransformation,
+        outputTransformation = outputTransformation,
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction,
+        lineLimits = lineLimits,
+        textStyle = textStyle,
+        shape = shape,
+        colors = colors,
+        interactionSource = interactionSource,
+        outlined = true,
+    )
 }
 
 public object OutlinedTextFieldDefaults {
@@ -190,7 +164,7 @@ public object OutlinedTextFieldDefaults {
         unfocusedSuffixColor: Color = KepkoTheme.colors.contentSubtle,
         disabledSuffixColor: Color = KepkoTheme.colors.contentDisabled,
         errorSuffixColor: Color = KepkoTheme.colors.content,
-    ): TextFieldColors = Material3OutlinedTextFieldDefaults.colors(
+    ): TextFieldColors = TextFieldColors(
         focusedContainerColor = focusedContainerColor,
         unfocusedContainerColor = unfocusedContainerColor,
         disabledContainerColor = disabledContainerColor,
@@ -201,10 +175,10 @@ public object OutlinedTextFieldDefaults {
         errorTextColor = errorTextColor,
         cursorColor = cursorColor,
         errorCursorColor = errorCursorColor,
-        focusedBorderColor = focusedBorderColor,
-        unfocusedBorderColor = unfocusedBorderColor,
-        disabledBorderColor = disabledBorderColor,
-        errorBorderColor = errorBorderColor,
+        focusedIndicatorColor = focusedBorderColor,
+        unfocusedIndicatorColor = unfocusedBorderColor,
+        disabledIndicatorColor = disabledBorderColor,
+        errorIndicatorColor = errorBorderColor,
         focusedLabelColor = focusedLabelColor,
         unfocusedLabelColor = unfocusedLabelColor,
         disabledLabelColor = disabledLabelColor,
