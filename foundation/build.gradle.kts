@@ -59,7 +59,6 @@ kotlin {
 
                 implementation(libs.jetbrains.compose.ui.tooling.preview)
                 implementation(libs.jetbrains.compose.foundation)
-                implementation(libs.jetbrains.compose.material.ripple)
                 implementation(libs.jetbrains.compose.material3)
                 implementation(libs.jetbrains.compose.runtime)
                 implementation(libs.jetbrains.compose.ui)
@@ -95,6 +94,7 @@ kotlin {
 
         val jvmTest = getByName("jvmTest") {
             dependencies {
+                implementation(libs.jetbrains.compose.ui.test)
                 implementation(libs.jetbrains.kotlin.reflect)
                 implementation(libs.jetbrains.kotlin.test)
             }

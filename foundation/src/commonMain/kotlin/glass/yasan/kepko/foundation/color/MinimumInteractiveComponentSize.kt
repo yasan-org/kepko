@@ -1,13 +1,17 @@
 package glass.yasan.kepko.foundation.color
 
+import androidx.compose.material3.MinimumInteractiveLeftAlignmentLine
+import androidx.compose.material3.MinimumInteractiveTopAlignmentLine
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
@@ -51,7 +55,7 @@ public fun ProvideLocalMinimumInteractiveComponentSize(
  * Apply it before any size modifier of the element itself, so that only the reserved space grows.
  */
 @Stable
-public fun Modifier.minimumInteractiveComponentSize(): Modifier = this then MinimumInteractiveComponentSizeElement
+public fun Modifier.kepkoMinimumInteractiveComponentSize(): Modifier = this then MinimumInteractiveComponentSizeElement
 
 private object MinimumInteractiveComponentSizeElement :
     ModifierNodeElement<MinimumInteractiveComponentSizeNode>() {
@@ -61,7 +65,7 @@ private object MinimumInteractiveComponentSizeElement :
     override fun update(node: MinimumInteractiveComponentSizeNode) = Unit
 
     override fun InspectorInfo.inspectableProperties() {
-        name = "minimumInteractiveComponentSize"
+        name = "kepkoMinimumInteractiveComponentSize"
     }
 
     override fun hashCode(): Int = 0
@@ -74,6 +78,8 @@ private class MinimumInteractiveComponentSizeNode :
     CompositionLocalConsumerModifierNode,
     LayoutModifierNode {
 
+    private var alignmentLinesCache: MutableMap<AlignmentLine, Int>? = null
+
     override fun MeasureScope.measure(
         measurable: Measurable,
         constraints: Constraints,
@@ -84,11 +90,30 @@ private class MinimumInteractiveComponentSizeNode :
         val width = maxOf(placeable.width, minimum)
         val height = maxOf(placeable.height, minimum)
 
-        return layout(width, height) {
+        if (minimum > 0) {
+            updateAlignmentLines(minimum, placeable)
+        } else {
+            alignmentLinesCache?.clear()
+        }
+
+        return layout(
+            width = width,
+            height = height,
+            alignmentLines = alignmentLinesCache ?: emptyMap(),
+        ) {
             placeable.place(
                 x = ((width - placeable.width) / 2f).roundToInt(),
                 y = ((height - placeable.height) / 2f).roundToInt(),
             )
         }
+    }
+
+    private fun updateAlignmentLines(minimum: Int, placeable: Placeable) {
+        val cache = alignmentLinesCache
+            ?: LinkedHashMap<AlignmentLine, Int>(2).also { alignmentLinesCache = it }
+        cache[MinimumInteractiveLeftAlignmentLine] =
+            ((minimum - placeable.width) / 2f).roundToInt().coerceAtLeast(0)
+        cache[MinimumInteractiveTopAlignmentLine] =
+            ((minimum - placeable.height) / 2f).roundToInt().coerceAtLeast(0)
     }
 }

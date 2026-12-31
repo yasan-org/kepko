@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import glass.yasan.kepko.foundation.border.focusBorder
 import glass.yasan.kepko.foundation.color.ProvideLocalContentColor
 import glass.yasan.kepko.foundation.color.getSemanticColors
-import glass.yasan.kepko.foundation.color.minimumInteractiveComponentSize
+import glass.yasan.kepko.foundation.color.kepkoMinimumInteractiveComponentSize
 import glass.yasan.kepko.foundation.theme.KepkoTheme
 import glass.yasan.kepko.foundation.typography.LocalTextStyle
 
@@ -73,7 +73,7 @@ public fun ButtonPrimitive(
     ) {
         Surface(
             modifier = modifier
-                .minimumInteractiveComponentSize()
+                .kepkoMinimumInteractiveComponentSize()
                 .focusBorder(shape)
                 .clip(shape)
                 .combinedClickable(

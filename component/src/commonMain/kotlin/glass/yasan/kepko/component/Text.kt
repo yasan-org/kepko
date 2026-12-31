@@ -38,13 +38,12 @@ public fun Text(
     lineHeight: TextUnit = TextUnit.Unspecified,
 ) {
     val style = LocalTextStyle.current
-    val contentColor = LocalContentColor.current
 
     BasicText(
         text = text,
         modifier = modifier,
         style = style.merge(
-            color = color.takeOrElse { style.color.takeOrElse { contentColor } },
+            color = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } },
             fontSize = fontSize,
             fontStyle = fontStyle,
             fontWeight = fontWeight,
@@ -70,13 +69,11 @@ public fun Text(
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
 ) {
-    val contentColor = LocalContentColor.current
-
     BasicText(
         text = text,
         modifier = modifier,
         style = style.merge(
-            color = color.takeOrElse { style.color.takeOrElse { contentColor } },
+            color = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } },
             textAlign = textAlign ?: TextAlign.Unspecified,
         ),
         overflow = overflow,

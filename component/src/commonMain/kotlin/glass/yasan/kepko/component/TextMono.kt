@@ -38,13 +38,12 @@ public fun TextMono(
     lineHeight: TextUnit = TextUnit.Unspecified,
 ) {
     val style = LocalTextStyle.current
-    val contentColor = LocalContentColor.current
 
     BasicText(
         text = text,
         modifier = modifier,
         style = style.merge(
-            color = color.takeOrElse { style.color.takeOrElse { contentColor } },
+            color = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } },
             fontFamily = Fonts.rubikMonoFontFamily(),
             fontSize = fontSize,
             fontStyle = fontStyle,
