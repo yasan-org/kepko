@@ -10,13 +10,78 @@ on:
 permissions:
   contents: read
 
+# Only a pull request cancels its older run: on main every commit finishes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+
+  changes:
+    name: Changed Paths
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      core: ${{ steps.filter.outputs.core }}
+      sample: ${{ steps.filter.outputs.sample }}
+      swift: ${{ steps.filter.outputs.swift }}
+      rust: ${{ steps.filter.outputs.rust }}
+      dotnet: ${{ steps.filter.outputs.dotnet }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Detect Changed Paths
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "${EVENT_NAME}" != "pull_request" ]]; then
+            for key in core sample swift rust dotnet; do
+              echo "${key}=true" >> "$GITHUB_OUTPUT"
+            done
+            exit 0
+          fi
+
+          changed="$(git diff --name-only "${BASE_SHA}...${HEAD_SHA}")"
+          match() {
+            local pattern="$1"
+            if [[ -n "${changed}" ]] && grep -Eq "${pattern}" <<<"${changed}"; then
+              echo true
+            else
+              echo false
+            fi
+          }
+
+          core='^(gradle/|gradle\.properties$|build\.gradle\.kts$|settings\.gradle\.kts$|build-logic/|detekt-rules/|icons/|strings/|fonts/|foundation/|component/|serialization/|persistence/|navigation/|sample/)'
+          sample='^(gradle/|gradle\.properties$|build\.gradle\.kts$|settings\.gradle\.kts$|build-logic/|icons/|strings/|fonts/|foundation/|component/|serialization/|persistence/|navigation/|sample/)'
+          swift='^(Package\.swift$|native/swift/)'
+          rust='^native/rust/'
+          dotnet='^native/dotnet/'
+          {
+            echo "core=$(match "${core}")"
+            echo "sample=$(match "${sample}")"
+            echo "swift=$(match "${swift}")"
+            echo "rust=$(match "${rust}")"
+            echo "dotnet=$(match "${dotnet}")"
+          } >> "$GITHUB_OUTPUT"
 
   # Phase 1 (Linux, macOS + Windows, parallel)
 
   detekt:
     name: Detekt
+    needs: changes
+    if: ${{ needs.changes.outputs.core == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,7 +105,10 @@ jobs:
 
   jvm-build:
     name: JVM Build
+    needs: changes
+    if: ${{ needs.changes.outputs.core == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
@@ -106,17 +174,21 @@ jobs:
           files: "**/build/test-results/jvmTest/TEST-*.xml,**/build/test-results/test/TEST-*.xml"
 
       - name: Upload Artifacts
+        if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jvm-artifacts
           path: |
             **/build/libs/*-jvm.jar
             detekt-rules/build/libs/*.jar
-          retention-days: 30
+          retention-days: 7
 
   swift-build:
     name: Swift Build
+    needs: changes
+    if: ${{ needs.changes.outputs.swift == 'true' }}
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -136,7 +208,10 @@ jobs:
 
   rust-build:
     name: Rust Build
+    needs: changes
+    if: ${{ needs.changes.outputs.rust == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -160,7 +235,10 @@ jobs:
 
   dotnet-build:
     name: .NET Build
+    needs: changes
+    if: ${{ needs.changes.outputs.dotnet == 'true' }}
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -186,7 +264,10 @@ jobs:
 
   windows-package:
     name: Windows Package
+    needs: changes
+    if: ${{ needs.changes.outputs.sample == 'true' }}
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -220,7 +301,10 @@ jobs:
   # ProGuard can break the optimized sample in ways that only show on the screen that needs the broken class.
   release-smoke-test:
     name: Release Smoke Test
+    needs: changes
+    if: ${{ needs.changes.outputs.sample == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -248,9 +332,9 @@ jobs:
 
   snapshots:
     name: Snapshots
-    needs: [detekt, jvm-build]
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -316,9 +400,10 @@ jobs:
 
   android-build:
     name: Android Build
-    needs: [snapshots]
-    if: ${{ !cancelled() && !failure() }}
+    needs: changes
+    if: ${{ needs.changes.outputs.core == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -344,19 +429,21 @@ jobs:
         run: ./gradlew testDebugUnitTest
 
       - name: Upload Artifacts
+        if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-artifacts
           path: |
             **/build/outputs/aar/
             **/build/libs/*-android.jar
-          retention-days: 30
+          retention-days: 7
 
   android-lint:
     name: Android Lint
-    needs: [snapshots]
-    if: ${{ !cancelled() && !failure() }}
+    needs: changes
+    if: ${{ needs.changes.outputs.core == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -377,9 +464,10 @@ jobs:
 
   js-build:
     name: JS Build
-    needs: [snapshots]
-    if: ${{ !cancelled() && !failure() }}
+    needs: changes
+    if: ${{ needs.changes.outputs.core == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -402,18 +490,20 @@ jobs:
         run: ./gradlew jsTest
 
       - name: Upload Artifacts
+        if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: js-artifacts
           path: |
             **/build/libs/*-js.jar
-          retention-days: 30
+          retention-days: 7
 
   wasm-build:
     name: WASM Build
-    needs: [snapshots]
-    if: ${{ !cancelled() && !failure() }}
+    needs: changes
+    if: ${{ needs.changes.outputs.core == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -436,20 +526,21 @@ jobs:
         run: ./gradlew wasmJsTest
 
       - name: Upload Artifacts
+        if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wasm-artifacts
           path: |
             **/build/libs/*-wasm-js.jar
-          retention-days: 30
+          retention-days: 7
 
   # Phase 4 (macOS, needs Phase 3)
 
   ios-build:
     name: iOS Build
-    needs: [android-build, android-lint, js-build, wasm-build]
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -481,15 +572,15 @@ jobs:
         with:
           name: ios-artifacts
           path: "**/build/classes/kotlin/iosSimulatorArm64/main/"
-          retention-days: 30
+          retention-days: 7
 
   # Phase 5 (needs Phase 4)
 
   docs-build:
     name: Docs Build
-    needs: [ios-build]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       pages: write
@@ -535,6 +626,7 @@ jobs:
     needs: [docs-build]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
