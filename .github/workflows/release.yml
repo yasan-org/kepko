@@ -19,6 +19,10 @@ on:
         description: Only show the next version and its release notes
         type: boolean
         default: false
+      publish-maven-central:
+        description: Publish to Maven Central
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -68,4 +72,5 @@ jobs:
           BUMP: ${{ inputs.bump }}
           FORCE: ${{ inputs.force }}
           DRY_RUN: ${{ inputs.dry-run }}
+          MAVEN_CENTRAL: ${{ inputs.publish-maven-central }}
         run: ./scripts/release.sh

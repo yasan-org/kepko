@@ -7,10 +7,11 @@
 # Usage: scripts/release.sh
 #
 # Environment:
-#   BUMP     patch, minor or major (default: patch)
-#   FORCE    true to release even if nothing changed since the last release
-#   DRY_RUN  true to only print the next version and its release notes
-#   GH_TOKEN token for the GitHub CLI; releases it creates trigger other workflows
+#   BUMP          patch, minor or major (default: patch)
+#   FORCE         true to release even if nothing changed since the last release
+#   DRY_RUN       true to only print the next version and its release notes
+#   MAVEN_CENTRAL true to publish this release to Maven Central (default: false)
+#   GH_TOKEN      token for the GitHub CLI; releases it creates trigger other workflows
 
 set -euo pipefail
 
@@ -25,10 +26,16 @@ DOTNET_PROJECT_FILE="$PROJECT_DIR/native/dotnet/Kepko.Icons/Kepko.Icons.csproj"
 BUMP="${BUMP:-patch}"
 FORCE="${FORCE:-false}"
 DRY_RUN="${DRY_RUN:-false}"
+MAVEN_CENTRAL="${MAVEN_CENTRAL:-false}"
 
 case "$BUMP" in
   patch | minor | major) ;;
   *) echo "❌ Error: unknown bump '$BUMP' (use patch, minor or major)"; exit 1 ;;
+esac
+
+case "$MAVEN_CENTRAL" in
+  true | false) ;;
+  *) echo "❌ Error: unknown MAVEN_CENTRAL '$MAVEN_CENTRAL' (use true or false)"; exit 1 ;;
 esac
 
 cd "$PROJECT_DIR"
@@ -144,6 +151,9 @@ if ! RELEASE_ERROR="$(gh api "repos/$REPO/releases/tags/$CURRENT" --silent 2>&1)
     exit 0
   fi
 
+  if [[ "$MAVEN_CENTRAL" == "true" ]]; then
+    printf '\n<!-- maven-central -->\n' >>"$NOTES"
+  fi
   gh release create "$CURRENT" --repo "$REPO" --title "$CURRENT" --notes-file "$NOTES" --verify-tag
   summary "Released [$CURRENT]($REPO_URL/releases/tag/$CURRENT), which was tagged but had no release. Run again for a new version."
   exit 0
@@ -211,6 +221,9 @@ git commit -m "Bump version to $NEXT"
 git tag -a "$NEXT" -m "$NEXT"
 git push --atomic origin HEAD:main "refs/tags/$NEXT"
 
+if [[ "$MAVEN_CENTRAL" == "true" ]]; then
+  printf '\n<!-- maven-central -->\n' >>"$NOTES"
+fi
 gh release create "$NEXT" --repo "$REPO" --title "$NEXT" --notes-file "$NOTES" --verify-tag
 
 summary "Released [$NEXT]($REPO_URL/releases/tag/$NEXT)."

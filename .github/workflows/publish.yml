@@ -27,7 +27,9 @@ jobs:
           distribution: 'temurin'
           java-version: 25
 
+      # Only releases created with the Release workflow's publish-maven-central option carry this marker.
       - name: Publish to MavenCentral
+        if: ${{ contains(github.event.release.body, '<!-- maven-central -->') }}
         run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
