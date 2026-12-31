@@ -1,6 +1,6 @@
 [package]
 name = "kepko-icons"
-version = "1.9.2"
+version = "1.9.3"
 edition = "2021"
 description = "Kepko icons generated from the Kepko icon manifest"
 license = "Apache-2.0"
