@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
-# Bumps the version, the Android sample's version code and the Rust crate's version, tags it and
-# creates a GitHub release whose notes list the pull requests and commits since the previous release.
+# Bumps the version, the Android sample's version code and the generated native package
+# versions, tags it and creates a GitHub release whose notes list the pull requests and commits
+# since the previous release.
 #
 # Usage: scripts/release.sh
 #
@@ -19,6 +20,7 @@ BUILD_FILE="$PROJECT_DIR/build.gradle.kts"
 SAMPLE_BUILD_FILE="$PROJECT_DIR/sample/androidApp/build.gradle.kts"
 CARGO_MANIFEST_FILE="$PROJECT_DIR/native/rust/kepko-icons/Cargo.toml"
 CARGO_LOCK_FILE="$PROJECT_DIR/native/rust/kepko-icons/Cargo.lock"
+DOTNET_PROJECT_FILE="$PROJECT_DIR/native/dotnet/Kepko.Icons/Kepko.Icons.csproj"
 
 BUMP="${BUMP:-patch}"
 FORCE="${FORCE:-false}"
@@ -56,6 +58,12 @@ fi
 CARGO_VERSION="$(sed -nE 's/^version = "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' "$CARGO_MANIFEST_FILE")"
 if [[ "$CARGO_VERSION" != "$CURRENT" ]]; then
   echo "❌ Error: Cargo version '$CARGO_VERSION' does not match Gradle version '$CURRENT' in $CARGO_MANIFEST_FILE"
+  exit 1
+fi
+
+DOTNET_VERSION="$(sed -nE 's:.*<Version>([0-9]+\.[0-9]+\.[0-9]+)</Version>.*:\1:p' "$DOTNET_PROJECT_FILE")"
+if [[ "$DOTNET_VERSION" != "$CURRENT" ]]; then
+  echo "❌ Error: .NET version '$DOTNET_VERSION' does not match Gradle version '$CURRENT' in $DOTNET_PROJECT_FILE"
   exit 1
 fi
 
@@ -195,7 +203,10 @@ awk -v old="$CURRENT" -v new="$NEXT" '
 }
 mv "$CARGO_LOCK_FILE.tmp" "$CARGO_LOCK_FILE"
 
-git add "$BUILD_FILE" "$SAMPLE_BUILD_FILE" "$CARGO_MANIFEST_FILE" "$CARGO_LOCK_FILE"
+sed -i.bak -E "s:<Version>$CURRENT</Version>:<Version>$NEXT</Version>:" "$DOTNET_PROJECT_FILE"
+rm "$DOTNET_PROJECT_FILE.bak"
+
+git add "$BUILD_FILE" "$SAMPLE_BUILD_FILE" "$CARGO_MANIFEST_FILE" "$CARGO_LOCK_FILE" "$DOTNET_PROJECT_FILE"
 git commit -m "Bump version to $NEXT"
 git tag -a "$NEXT" -m "$NEXT"
 git push --atomic origin HEAD:main "refs/tags/$NEXT"

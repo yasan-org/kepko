@@ -20,3 +20,5 @@ captures
 .swiftpm/
 Package.resolved
 native/rust/kepko-icons/target/
+native/dotnet/**/bin/
+native/dotnet/**/obj/

@@ -47,6 +47,54 @@ jobs:
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_KEY_CONTENTS }}
 
+  publish-dotnet:
+    name: Publish .NET Package
+    needs: publish
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Verify .NET Package Version Matches Release
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(sed -nE 's:.*<Version>([^<]+)</Version>.*:\1:p' native/dotnet/Kepko.Icons/Kepko.Icons.csproj)"
+          if [[ "$version" != "$TAG" ]]; then
+            echo "Package version '$version' does not match release tag '$TAG'." >&2
+            exit 1
+          fi
+
+      - name: Pack .NET Package
+        shell: bash
+        run: dotnet pack native/dotnet/Kepko.Icons/Kepko.Icons.csproj --configuration Release
+
+      - name: Publish .NET Package to GitHub Packages # zizmor: ignore[use-trusted-publishing]
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUGET_USERNAME: ${{ github.actor }}
+        run: |
+          dotnet nuget add source "https://nuget.pkg.github.com/yasan-org/index.json" \
+            --name github \
+            --username "$NUGET_USERNAME" \
+            --password "$GITHUB_TOKEN" \
+            --store-password-in-clear-text
+          dotnet nuget push "native/dotnet/Kepko.Icons/bin/Release/*.nupkg" \
+            --source github \
+            --skip-duplicate
+
   sample-macos:
     name: Sample App (macOS)
     needs: publish

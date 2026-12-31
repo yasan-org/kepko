@@ -29,7 +29,7 @@ import java.util.concurrent.Executors
  *
  * In sync mode it downloads every Material Symbol, writes them as `ic_<name>.xml` vector
  * drawables, deletes `ic_*.xml` drawables that are no longer listed and regenerates the
- * `Icons` object, the `NamedIcon` enum, and the Swift and Rust packages. Custom icons are
+ * `Icons` object, the `NamedIcon` enum, and the Swift, Rust and .NET packages. Custom icons are
  * checked in as `ic_<name>.xml` drawables and are only validated for presence and included
  * in the generated sources.
  *
@@ -55,6 +55,9 @@ public abstract class SyncIconsTask : DefaultTask() {
 
     @get:Internal
     public abstract val rustDirectory: DirectoryProperty
+
+    @get:Internal
+    public abstract val dotnetDirectory: DirectoryProperty
 
     @get:Input
     public abstract val projectVersion: Property<String>
@@ -88,8 +91,10 @@ public abstract class SyncIconsTask : DefaultTask() {
         val sources = sourceDirectory.get().asFile
         val swift = swiftDirectory.get().asFile
         val rust = rustDirectory.get().asFile
+        val dotnet = dotnetDirectory.get().asFile
         val check = checkOnly.get()
         validateRustVersion(rust)
+        validateDotnetVersion(dotnet)
         if (!check && !download.get()) {
             throw GradleException("--no-download only applies to checkIcons. syncIcons always downloads every icon.")
         }
@@ -133,6 +138,9 @@ public abstract class SyncIconsTask : DefaultTask() {
             RustIconsGenerator.generate(icons, drawableMap).forEach { (path, text) ->
                 expected[rust.resolve(path)] = text
             }
+            DotnetIconsGenerator.generate(icons, drawableMap).forEach { (path, text) ->
+                expected[dotnet.resolve(path)] = text
+            }
         }
 
         val listed = icons.map { drawables.resolve(it.fileName) }.toSet()
@@ -153,8 +161,14 @@ public abstract class SyncIconsTask : DefaultTask() {
             rust.resolve("src/lib.rs").takeIf { it.isFile }?.let(::add)
             if (rustResources.isDirectory) addAll(rustResources.walkTopDown().filter { it.isFile })
         }
+        val dotnetGenerated = dotnet.resolve("Generated")
+        val managedDotnetFiles = if (dotnetGenerated.isDirectory) {
+            dotnetGenerated.walkTopDown().filter { it.isFile }.toList()
+        } else {
+            emptyList()
+        }
         val staleNative = if (nativeGenerated) {
-            (managedSwiftFiles + managedRustFiles).filter { it !in expected.keys }.sorted()
+            (managedSwiftFiles + managedRustFiles + managedDotnetFiles).filter { it !in expected.keys }.sorted()
         } else {
             emptyList()
         }
@@ -177,6 +191,7 @@ public abstract class SyncIconsTask : DefaultTask() {
                 if (!it.delete()) throw GradleException("Could not delete ${it.relativeTo(rootDirectory)}")
                 if (it.startsWith(swift)) deleteEmptyParents(it.parentFile, swift)
                 if (it.startsWith(rust)) deleteEmptyParents(it.parentFile, rust)
+                if (it.startsWith(dotnet)) deleteEmptyParents(it.parentFile, dotnet)
                 logger.lifecycle("removed: ${it.relativeTo(rootDirectory)}")
             }
         }
@@ -206,6 +221,22 @@ public abstract class SyncIconsTask : DefaultTask() {
         if (lockVersion != expected) {
             throw GradleException(
                 "${lock.relativeTo(rootDirectory)} kepko-icons version '${lockVersion ?: "missing"}' " +
+                    "does not match the Gradle project version '$expected'.",
+            )
+        }
+    }
+
+    private fun validateDotnetVersion(dotnet: File) {
+        val project = dotnet.resolve("Kepko.Icons.csproj")
+        if (!project.isFile) return
+        val expected = projectVersion.get()
+        val actual = Regex("""<Version>([^<]+)</Version>""")
+            .find(project.readText().normalizeLineEndings())
+            ?.groupValues
+            ?.get(1)
+        if (actual != expected) {
+            throw GradleException(
+                "${project.relativeTo(rootDirectory)} version '${actual ?: "missing"}' " +
                     "does not match the Gradle project version '$expected'.",
             )
         }
