@@ -24,7 +24,10 @@ public abstract class IconsExtension {
     /** Directory of the generated Rust crate. */
     public abstract val rustDirectory: DirectoryProperty
 
-    /** Version shared with the Gradle project and the generated Rust crate manifest. */
+    /** Directory of the generated .NET icon package. */
+    public abstract val dotnetDirectory: DirectoryProperty
+
+    /** Version shared with the Gradle project and the generated native packages. */
     public abstract val projectVersion: Property<String>
 
     /** Package of the generated sources, which is also where `Icons` and `NamedIcon` are exposed. */
@@ -58,6 +61,9 @@ public class IconsPlugin : Plugin<Project> {
             rustDirectory.convention(
                 project.rootProject.layout.projectDirectory.dir("native/rust/kepko-icons"),
             )
+            dotnetDirectory.convention(
+                project.rootProject.layout.projectDirectory.dir("native/dotnet/Kepko.Icons"),
+            )
             projectVersion.convention(project.provider { project.version.toString() })
             packageName.convention("glass.yasan.kepko.icons")
             resPackageName.convention(packageName)
@@ -72,6 +78,7 @@ public class IconsPlugin : Plugin<Project> {
             sourceDirectory.set(extension.sourceDirectory)
             swiftDirectory.set(extension.swiftDirectory)
             rustDirectory.set(extension.rustDirectory)
+            dotnetDirectory.set(extension.dotnetDirectory)
             projectVersion.set(extension.projectVersion)
             packageName.set(extension.packageName)
             resPackageName.set(extension.resPackageName)
@@ -82,7 +89,7 @@ public class IconsPlugin : Plugin<Project> {
         }
 
         val syncIcons = project.tasks.register<SyncIconsTask>("syncIcons") {
-            description = "Downloads the Material Symbols listed in the icon manifest and regenerates Icons, NamedIcon and the Swift and Rust packages."
+            description = "Downloads the Material Symbols listed in the icon manifest and regenerates Icons, NamedIcon and the Swift, Rust and .NET packages."
             configureFrom(check = false)
         }
         val checkIcons = project.tasks.register<SyncIconsTask>("checkIcons") {

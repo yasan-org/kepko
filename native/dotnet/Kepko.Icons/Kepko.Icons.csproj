@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Glass.Yasan.Kepko.Icons</RootNamespace>
+    <AssemblyName>Glass.Yasan.Kepko.Icons</AssemblyName>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>Glass.Yasan.Kepko.Icons</PackageId>
+    <Version>1.9.2</Version>
+    <Authors>Yasan Glass</Authors>
+    <Description>Kepko icons as frozen, tintable WPF vector geometries.</Description>
+    <PackageTags>kepko;icons;wpf;vector</PackageTags>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/yasan-org/kepko</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/yasan-org/kepko</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="README.md" Pack="true" PackagePath="" />
+    <None Include="..\..\..\LICENSE" Pack="true" PackagePath="" Visible="false" />
+    <None Include="..\..\..\NOTICE" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
+
+</Project>
