@@ -1,0 +1,12 @@
+[package]
+name = "kepko-icons"
+version = "1.9.2"
+edition = "2021"
+description = "Kepko icons generated from the Kepko icon manifest"
+license = "Apache-2.0"
+repository = "https://github.com/yasan-org/kepko"
+include = ["src/lib.rs", "resources/*.svg"]
+
+[lib]
+name = "kepko_icons"
+path = "src/lib.rs"

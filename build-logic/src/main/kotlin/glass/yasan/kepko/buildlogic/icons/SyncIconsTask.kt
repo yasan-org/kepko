@@ -29,8 +29,9 @@ import java.util.concurrent.Executors
  *
  * In sync mode it downloads every Material Symbol, writes them as `ic_<name>.xml` vector
  * drawables, deletes `ic_*.xml` drawables that are no longer listed and regenerates the
- * `Icons` object and the `NamedIcon` enum. Custom icons are checked in as `ic_<name>.xml`
- * drawables and are only validated for presence and included in the generated sources.
+ * `Icons` object, the `NamedIcon` enum, and the Swift and Rust packages. Custom icons are
+ * checked in as `ic_<name>.xml` drawables and are only validated for presence and included
+ * in the generated sources.
  *
  * With [checkOnly] set it changes nothing and fails if anything is out of sync. The check
  * works offline and covers the generated sources and the set of drawables; with [download]
@@ -51,6 +52,12 @@ public abstract class SyncIconsTask : DefaultTask() {
 
     @get:Internal
     public abstract val swiftDirectory: DirectoryProperty
+
+    @get:Internal
+    public abstract val rustDirectory: DirectoryProperty
+
+    @get:Input
+    public abstract val projectVersion: Property<String>
 
     @get:Input
     public abstract val packageName: Property<String>
@@ -80,7 +87,9 @@ public abstract class SyncIconsTask : DefaultTask() {
         val drawables = drawableDirectory.get().asFile
         val sources = sourceDirectory.get().asFile
         val swift = swiftDirectory.get().asFile
+        val rust = rustDirectory.get().asFile
         val check = checkOnly.get()
+        validateRustVersion(rust)
         if (!check && !download.get()) {
             throw GradleException("--no-download only applies to checkIcons. syncIcons always downloads every icon.")
         }
@@ -115,10 +124,14 @@ public abstract class SyncIconsTask : DefaultTask() {
         val drawableContents = icons.associateWith { icon ->
             downloaded[icon] ?: drawables.resolve(icon.fileName).takeIf { it.isFile }?.readText()?.normalizeLineEndings()
         }
-        val swiftGenerated = drawableContents.values.none { it == null }
-        if (swiftGenerated) {
-            SwiftIconsGenerator.generate(icons, drawableContents.mapValues { it.value!! }).forEach { (path, text) ->
+        val nativeGenerated = drawableContents.values.none { it == null }
+        if (nativeGenerated) {
+            val drawableMap = drawableContents.mapValues { it.value!! }
+            SwiftIconsGenerator.generate(icons, drawableMap).forEach { (path, text) ->
                 expected[swift.resolve(path)] = text
+            }
+            RustIconsGenerator.generate(icons, drawableMap).forEach { (path, text) ->
+                expected[rust.resolve(path)] = text
             }
         }
 
@@ -135,8 +148,17 @@ public abstract class SyncIconsTask : DefaultTask() {
             swift.resolve("KepkoIcons.generated.swift").takeIf { it.isFile }?.let(::add)
             if (swiftAssets.isDirectory) addAll(swiftAssets.walkTopDown().filter { it.isFile })
         }
-        val staleSwift = if (swiftGenerated) managedSwiftFiles.filter { it !in expected.keys }.sorted() else emptyList()
-        val unlisted = stale + staleSwift
+        val rustResources = rust.resolve("resources")
+        val managedRustFiles = buildList {
+            rust.resolve("src/lib.rs").takeIf { it.isFile }?.let(::add)
+            if (rustResources.isDirectory) addAll(rustResources.walkTopDown().filter { it.isFile })
+        }
+        val staleNative = if (nativeGenerated) {
+            (managedSwiftFiles + managedRustFiles).filter { it !in expected.keys }.sorted()
+        } else {
+            emptyList()
+        }
+        val unlisted = stale + staleNative
         val outdated = (missing + changed).sorted()
 
         if (check) {
@@ -154,10 +176,39 @@ public abstract class SyncIconsTask : DefaultTask() {
             unlisted.forEach {
                 if (!it.delete()) throw GradleException("Could not delete ${it.relativeTo(rootDirectory)}")
                 if (it.startsWith(swift)) deleteEmptyParents(it.parentFile, swift)
+                if (it.startsWith(rust)) deleteEmptyParents(it.parentFile, rust)
                 logger.lifecycle("removed: ${it.relativeTo(rootDirectory)}")
             }
         }
         if (outdated.isEmpty() && unlisted.isEmpty()) logger.lifecycle("${icons.size} icons in sync")
+    }
+
+    private fun validateRustVersion(rust: File) {
+        val manifest = rust.resolve("Cargo.toml")
+        if (!manifest.isFile) return
+        val expected = projectVersion.get()
+        val manifestVersion = Regex("""(?m)^version\s*=\s*"([^"]+)"\s*$""")
+            .find(manifest.readText())
+            ?.groupValues
+            ?.get(1)
+        if (manifestVersion != expected) {
+            throw GradleException(
+                "${manifest.relativeTo(rootDirectory)} version '${manifestVersion ?: "missing"}' " +
+                    "does not match the Gradle project version '$expected'.",
+            )
+        }
+        val lock = rust.resolve("Cargo.lock")
+        if (!lock.isFile) return
+        val lockVersion = Regex("""(?m)^name = "kepko-icons"$\n^version = "([^"]+)"$""")
+            .find(lock.readText().normalizeLineEndings())
+            ?.groupValues
+            ?.get(1)
+        if (lockVersion != expected) {
+            throw GradleException(
+                "${lock.relativeTo(rootDirectory)} kepko-icons version '${lockVersion ?: "missing"}' " +
+                    "does not match the Gradle project version '$expected'.",
+            )
+        }
     }
 
     private fun deleteEmptyParents(start: File?, boundary: File) {

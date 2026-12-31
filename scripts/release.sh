@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 
-# Bumps the version and the Android sample's version code, tags it and creates
-# a GitHub release whose notes list the pull requests and commits since the
-# previous release.
+# Bumps the version, the Android sample's version code and the Rust crate's version, tags it and
+# creates a GitHub release whose notes list the pull requests and commits since the previous release.
 #
 # Usage: scripts/release.sh
 #
@@ -18,6 +17,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 BUILD_FILE="$PROJECT_DIR/build.gradle.kts"
 SAMPLE_BUILD_FILE="$PROJECT_DIR/sample/androidApp/build.gradle.kts"
+CARGO_MANIFEST_FILE="$PROJECT_DIR/native/rust/kepko-icons/Cargo.toml"
+CARGO_LOCK_FILE="$PROJECT_DIR/native/rust/kepko-icons/Cargo.lock"
 
 BUMP="${BUMP:-patch}"
 FORCE="${FORCE:-false}"
@@ -49,6 +50,12 @@ fi
 SAMPLE_VERSION_CODE="$(sed -nE 's/^ *versionCode = ([0-9]+)$/\1/p' "$SAMPLE_BUILD_FILE")"
 if [[ -z "$SAMPLE_VERSION_CODE" ]]; then
   echo "❌ Error: no version code found in $SAMPLE_BUILD_FILE"
+  exit 1
+fi
+
+CARGO_VERSION="$(sed -nE 's/^version = "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' "$CARGO_MANIFEST_FILE")"
+if [[ "$CARGO_VERSION" != "$CURRENT" ]]; then
+  echo "❌ Error: Cargo version '$CARGO_VERSION' does not match Gradle version '$CURRENT' in $CARGO_MANIFEST_FILE"
   exit 1
 fi
 
@@ -167,7 +174,28 @@ rm "$BUILD_FILE.bak"
 sed -i.bak -E "s/^( *versionCode = )$SAMPLE_VERSION_CODE$/\\1$((SAMPLE_VERSION_CODE + 1))/" "$SAMPLE_BUILD_FILE"
 rm "$SAMPLE_BUILD_FILE.bak"
 
-git add "$BUILD_FILE" "$SAMPLE_BUILD_FILE"
+sed -i.bak -E "s/^(version = \")$CURRENT(\")$/\1$NEXT\2/" "$CARGO_MANIFEST_FILE"
+rm "$CARGO_MANIFEST_FILE.bak"
+
+awk -v old="$CURRENT" -v new="$NEXT" '
+  /^\[\[package\]\]$/ { in_package = 0 }
+  /^name = "kepko-icons"$/ { in_package = 1; print; next }
+  in_package && $0 == "version = \"" old "\"" {
+    print "version = \"" new "\""
+    in_package = 0
+    updated = 1
+    next
+  }
+  { print }
+  END { if (!updated) exit 1 }
+' "$CARGO_LOCK_FILE" > "$CARGO_LOCK_FILE.tmp" || {
+  rm -f "$CARGO_LOCK_FILE.tmp"
+  echo "❌ Error: could not update the kepko-icons version in $CARGO_LOCK_FILE"
+  exit 1
+}
+mv "$CARGO_LOCK_FILE.tmp" "$CARGO_LOCK_FILE"
+
+git add "$BUILD_FILE" "$SAMPLE_BUILD_FILE" "$CARGO_MANIFEST_FILE" "$CARGO_LOCK_FILE"
 git commit -m "Bump version to $NEXT"
 git tag -a "$NEXT" -m "$NEXT"
 git push --atomic origin HEAD:main "refs/tags/$NEXT"
